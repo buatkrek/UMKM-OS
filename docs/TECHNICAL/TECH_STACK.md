@@ -1,5 +1,7 @@
 # TECH STACK
 
+> **Note (v0.2):** current stack and paths are in [../VERSIONS_AND_DEPENDENCIES.md](../VERSIONS_AND_DEPENDENCIES.md) and [../PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md); this file describes the v0.1 monolith.
+
 **Status:** As built in v0.1 (2026-12-15). Versions verified on the build machine.
 
 | Layer | Choice | Version | Why |

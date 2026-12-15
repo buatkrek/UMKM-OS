@@ -1,7 +1,7 @@
 # API SPECIFICATION
 
 Base: `/v1`. JSON in and out. Errors: `{ "error": { "code", "message", "details?" } }`. Auth header: `Authorization: Bearer <token>`.
-Human guide with examples: [../API_GUIDE.md](../API_GUIDE.md).
+> **Current contract (v0.2):** [../API_DOCUMENTATION.md](../API_DOCUMENTATION.md) (adds analytics, profile, settings, and session endpoints). This file describes the v0.1 endpoints; the archived v0.1 guide is at [../archive/API_GUIDE.md](../archive/API_GUIDE.md).
 
 ## Public
 

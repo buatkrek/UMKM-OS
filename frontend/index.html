@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6b4f">
+  <meta name="description" content="UMKM OS — catat penjualan, lihat laba asli, tahu langkah berikutnya.">
+  <title>UMKM OS</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar" class="topbar hidden">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h17l-1.4-4.5h-14.2z"/><path d="M5 9v11h14V9"/><path d="M9.5 20v-5.5h5V20"/></svg>
+          </span>
+          <div class="brand-text">
+            <div id="bizName" class="biz-name">UMKM OS</div>
+            <div id="bizMeta" class="biz-meta"></div>
+          </div>
+        </div>
+        <button id="profileBtn" class="profile-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Buka menu profil dan pengaturan">
+          <span id="profileAvatar" class="avatar sm">?</span>
+        </button>
+      </div>
+      <div id="profileMenu" class="menu-panel hidden" role="menu" aria-label="Akun & pengaturan"></div>
+    </header>
+    <div id="menuBackdrop" class="menu-backdrop hidden"></div>
+    <main id="view" class="view"></main>
+    <nav id="bottomnav" class="bottomnav hidden" aria-label="Navigasi utama">
+      <div class="bottomnav-inner">
+        <button type="button" data-nav="home" class="nav-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          <span data-i18n="nav.home">Beranda</span>
+        </button>
+        <button type="button" data-nav="produk" class="nav-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>
+          <span data-i18n="nav.produk">Produk</span>
+        </button>
+        <button type="button" data-nav="catat" class="nav-btn nav-primary">
+          <span class="nav-fab">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span data-i18n="nav.catat">Catat</span>
+        </button>
+        <button type="button" data-nav="laporan" class="nav-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-9"/><path d="M12 20V5"/><path d="M17 20v-6"/></svg>
+          <span data-i18n="nav.laporan">Laporan</span>
+        </button>
+        <button type="button" data-nav="usaha" class="nav-btn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9h17l-1.4-4.5h-14.2z"/><path d="M5 9v11h14V9"/><path d="M9.5 20v-5.5h5V20"/></svg>
+          <span data-i18n="nav.usaha">Usaha</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

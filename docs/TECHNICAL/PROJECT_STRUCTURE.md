@@ -1,5 +1,7 @@
 # PROJECT STRUCTURE
 
+> **Superseded (v0.2):** this file describes the v0.1 monolith layout. Current structure is documented in [../PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md): top-level `backend/` and `frontend/`.
+
 ```
 umkm-os/
 ├── README.md                  project overview and quick start

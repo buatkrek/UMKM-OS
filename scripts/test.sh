@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Run all automated tests and show the real exit status.
+# Run all automated tests (backend + frontend) and show the real exit status.
 set -euo pipefail
-cd "$(dirname "$0")/../apps/backend"
-npm test
+root="$(cd "$(dirname "$0")/.." && pwd)"
+echo "== backend tests =="
+(cd "$root/backend" && npm test)
+echo "== frontend tests =="
+(cd "$root/frontend" && npm test)

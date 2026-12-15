@@ -29,19 +29,24 @@ Read [docs/SECURITY/FILE_SAFETY_POLICY.md](docs/SECURITY/FILE_SAFETY_POLICY.md).
 - Validate input with `src/lib/validate.js`. Throw `AppError` helpers (`badRequest`, `forbidden`, `notFound`, `conflict`, `unprocessable`).
 - Every business query filters by `business_id` from the session.
 - Never delete financial rows: void or reverse with audit.
-- New route: decide its role requirement, add it to `docs/TECHNICAL/API_SPECIFICATION.md` and `docs/API_GUIDE.md`.
-- New table or column: append a migration in `src/migrations.js` (additive only).
-- Client: escape all dynamic text with `esc()`; no inline event handlers (CSP blocks them).
+- New route: decide its role requirement, add it to `docs/API_DOCUMENTATION.md`.
+- New table or column: append a migration in `backend/src/migrations.js` (additive only).
+- Backend code lives in `backend/src`; frontend code lives in `frontend/src` (ES modules, see `docs/FRONTEND_GUIDE.md`).
+- Client: escape all dynamic text with `esc()`; no inline event handlers (CSP blocks them). Add new UI text to both `frontend/src/i18n/id.js` and `en.js`.
+- Use CSS tokens from `frontend/styles.css`; never hard-code colors, so light and dark themes both work.
 
 ## Tests
 
 ```bash
-cd apps/backend
-npm test
+cd backend && npm test       # unit + API + analytics + settings tests
+cd frontend && npm test      # i18n key parity, used keys, insight codes
 ```
 
-- Add a unit test for calculation/validation changes (`tests/hpp.test.js`).
-- Add an integration test for API changes (`tests/api.test.js`), including an authorization or isolation check when a new route is added.
+Or `bash scripts/test.sh` from the repo root.
+
+- Add a unit test for calculation/validation changes (`backend/tests/hpp.test.js`, `analytics.test.js`).
+- Add an integration test for API changes (`backend/tests/api.test.js`, `analytics.test.js`, `settings.test.js`), including an authorization or isolation check when a new route is added.
+- Add insight `code`/`action_code` translations to both dictionaries; `frontend/tests/i18n.test.js` checks them.
 - Run the tests that cover your change before declaring it done. Do not claim a test passed unless you saw it pass.
 
 ## Documentation
@@ -50,7 +55,9 @@ Update the matching doc when behavior changes:
 
 - Feature status: `docs/IMPLEMENTATION_STATUS.md`
 - Decisions: `docs/PROJECT_DECISION_LOG.md` and `docs/TECHNICAL/TECHNICAL_DECISIONS.md`
-- API: `docs/TECHNICAL/API_SPECIFICATION.md`, `docs/API_GUIDE.md`
+- API: `docs/API_DOCUMENTATION.md`
+- Analytics formulas/periods: `docs/FINANCIAL_ANALYTICS.md`
+- Settings/profile/language: `docs/USER_SETTINGS_GUIDE.md`, `docs/INTERNATIONALIZATION_GUIDE.md`
 - Changes: `CHANGELOG.md`
 
 ## End of session report

@@ -1,5 +1,7 @@
 # ARCHITECTURE
 
+> **Note (v0.2):** paths below refer to the v0.1 monolith (`apps/backend`). The code now lives in top-level `backend/` (layered API) and `frontend/` (ES-module SPA); see [../PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md), [../BACKEND_GUIDE.md](../BACKEND_GUIDE.md), and [../FRONTEND_GUIDE.md](../FRONTEND_GUIDE.md).
+
 **Status:** As built in v0.1. Blueprint target: [../07-technical-architecture.md](../07-technical-architecture.md).
 
 ## Shape

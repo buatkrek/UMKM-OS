@@ -2,7 +2,71 @@
 
 All notable changes to UMKM OS. Format follows Keep a Changelog; versions use SemVer.
 
-## [Unreleased] — 2026-12-15 (session 3)
+## [0.2.0] — 2026-12-15 (session 4)
+
+### Changed
+
+- **Architecture:** split the monolith into top-level `backend/` and `frontend/`. Backend code moved with `git mv` from `apps/backend/`; the database moved to `backend/data/umkm-os.db` (untracked, preserved). The old monolithic client is archived at `docs/archive/frontend-app-v0.1.js`.
+- Backend is now layered: `config/`, `middleware/` (security, auth, rate limit, static files), `repositories/`, `services/`, `controllers/`; existing `modules/` kept; `modules/reports.js` is route-only.
+- Backend serves `frontend/` as static files by default (`FRONTEND_DIR`, `SERVE_FRONTEND=0` to disable).
+- Frontend rewritten from one `app.js` into ES modules: `src/main.js`, `state.js`, `shell.js`, `navigation.js`, `pages/`, `components/`, `services/`, `i18n/`.
+- `styles.css` rewritten around semantic tokens with a dark theme (`:root[data-theme="dark"]`); new components for the profile menu, settings, analytics charts, comparison bars, and dense charts.
+- Insight cards now carry `code`, `params`, `action_code`, and `data_refs`; the UI renders localized text and falls back to the API text. Copilot accepts `lang` (`id`/`en`).
+- `/v1/auth/me` now returns `email`, `avatar`, and `preferences`; `/v1/business` returns `currency`.
+- `/v1/auth/change-pin` now revokes other sessions, writes an audit entry, and returns `{ revoked }`.
+- Dev scripts, `.env.example`, and documentation paths updated for `backend/` and `frontend/`.
+
+### Added
+
+- **Financial analytics**
+  - `GET /v1/analytics/report` (owner): periods `day`, `week`, `month`, `quarter`, `year`, `custom`; comparisons `previous`, `year_ago`, `custom`; returns summary, comparison summary, changes, by-day rows, monthly comparison, best/worst day, top products, expenses by category, insight cards, period metadata.
+  - `GET /v1/analytics/summary?from&to` (owner): metrics for any explicit range up to 366 days.
+  - Fair comparison rules: complete periods compare with complete previous periods; an in-progress period compares with the same elapsed days of the comparison period; `year_ago` uses −364 days for weeks and date clamping.
+  - Formulas use revenue from completed sales (after discount, unpaid included and shown separately), COGS from the historical `hpp_snapshot`, recorded expenses, and exclude voided sales/expenses.
+  - Analytics UI tab (Laporan → Analitik): period/date/comparison filters, custom A vs B, hero net profit, 8 metric cards, extra details, comparison bars + change badges, daily trend chart, monthly comparison chart, best/worst day cards, daily breakdown table, top products, insight cards, formula note.
+  - `services/periods.js`, `services/analyticsService.js`, `services/analyticsInsights.js`, `repositories/analyticsRepository.js`, `controllers/analyticsController.js`.
+  - Tests: `backend/tests/analytics.test.js`.
+- **Profile and settings**
+  - Migration v2 `profile_settings_analytics_indexes`: `users.email`, `users.avatar`, `users.updated_at`, `businesses.currency` (IDR only), `user_settings` table (theme, language, date_format, number_format, default_period), indexes.
+  - `GET/PATCH /v1/profile`: name, email (optional, unique), avatar preset (`brand`, `amber`, `blue`, `rose`, `violet`, `slate`), account info.
+  - `GET/PATCH /v1/settings`: theme (`light`/`dark`/`system`), language (`id`/`en`), date format, number format, default report period; validated, per-user, audited.
+  - `GET /v1/auth/sessions`, `POST /v1/auth/sessions/revoke-others`.
+  - Settings screen with five sections (profile, appearance, language, business, security) and a top-bar profile menu.
+  - Theme light/dark/system applied via `data-theme` tokens with live system-theme tracking and instant switching; preferences cached in `localStorage` for first paint and synced to the account.
+  - Full Indonesian and English dictionaries (~620 keys each) with `id` default and `en`; date, number, month, and insight formatting localized; money stays IDR.
+  - Frontend dev server `frontend/serve.js` (static + `/v1` proxy, zero dependencies); `frontend/package.json`.
+  - Tests: `backend/tests/settings.test.js`, `frontend/tests/i18n.test.js`.
+- Screenshots for login, home, summary, analytics, appearance, language, profile, and security in light/dark and ID/EN under `docs/screenshots/`.
+- Required documentation set with exact names: `README.md`, `docs/GETTING_STARTED.md`, `docs/PROJECT_STRUCTURE.md`, `docs/FRONTEND_GUIDE.md`, `docs/BACKEND_GUIDE.md`, `docs/API_DOCUMENTATION.md`, `docs/DATABASE_GUIDE.md`, `docs/FINANCIAL_ANALYTICS.md`, `docs/USER_SETTINGS_GUIDE.md`, `docs/INTERNATIONALIZATION_GUIDE.md`, `docs/SECURITY_GUIDE.md`, `docs/VERSIONS_AND_DEPENDENCIES.md`, `docs/TROUBLESHOOTING.md`, `docs/DEPLOYMENT_GUIDE.md`, `CHANGELOG.md`.
+- Archived superseded v0.1 docs in `docs/archive/` (`API_GUIDE.md`, `CODEBASE_GUIDE.md`, `DEPLOYMENT.md`).
+
+### Fixed
+
+- Analytics trend chart for long ranges (>62 days) now renders visible daily revenue bars instead of collapsing paired bars to zero width.
+- Frontend settings section tabs wrap on narrow screens instead of cutting off.
+- Missing `icon()` export used by all pages (`components/icons.js`).
+
+### Security
+
+- New endpoints enforce owner role for analytics and business edits; profile/settings/sessions are scoped to the signed-in user.
+- Settings input is validated against allow-lists; unknown keys are rejected with 400.
+- Profile, settings, and session-revocation actions write audit entries.
+- Theme/language cache holds no secrets.
+
+### Tests
+
+- Backend: 33 tests, 33 pass (`cd backend && npm test`).
+- Frontend: 4 tests, 4 pass (`cd frontend && npm test`).
+- Browser walkthrough (390 px, plus 320 and 1024 overflow checks): login, home, products, sale, report, analytics filters/comparisons/custom range, settings sections, theme light/dark persistence after reload, language ID/EN persistence, profile menu, closing page; no page errors.
+
+### Known limitations
+
+- API validation/error messages are Indonesian only.
+- Currency is IDR only; avatars are presets (no photo upload); email is not verified.
+- No Flutter app, offline sync, OCR/voice/LLM providers, PDF export, billing, automated backups, or HTTPS yet.
+- PR creation from the build environment was blocked (no GitHub CLI or token); compare link reported in the session summary.
+
+## [0.1.1] — 2026-12-15 (session 3)
 
 ### Changed
 

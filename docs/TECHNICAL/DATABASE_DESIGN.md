@@ -1,5 +1,7 @@
 # DATABASE DESIGN
 
+> **Note (v0.2):** migration v2 (profile, settings, analytics indexes) and the current file location (`backend/data/umkm-os.db`) are documented in [../DATABASE_GUIDE.md](../DATABASE_GUIDE.md).
+
 **Status:** As built in migration v1 (`apps/backend/src/migrations.js`), SQLite 3.53.4. Blueprint model: [../06-data-model.md](../06-data-model.md).
 
 ## Tables (18)

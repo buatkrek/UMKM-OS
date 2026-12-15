@@ -54,9 +54,9 @@ tar -tzf ".backups/<label>-$ts.tar.gz" | head
 
 ## 6. Database rules
 
-- Change the schema only with a new migration in `apps/backend/src/migrations.js`. Never edit an applied migration.
+- Change the schema only with a new migration in `backend/src/migrations.js`. Never edit an applied migration.
 - Migrations must be additive or data-preserving. No `DROP`, no `TRUNCATE`, no destructive `ALTER`.
-- SQLite file: `apps/backend/data/umkm-os.db` in dev (ignored by Git). Back it up with the SQLite backup or file copy before migration tests on real data.
+- SQLite file: `backend/data/umkm-os.db` in dev (ignored by Git; moved from `apps/backend/data/` in session 4). Back it up with the SQLite backup or file copy before migration tests on real data.
 
 ## 7. Secrets
 
@@ -77,3 +77,4 @@ At the end of each session, report: created, modified, deleted, moved, and backe
 |---|---|---|---|
 | 2026-12-15 | development/umkm-os-build | see log | Created policy, backup `.backups/pre-build-20261215T154118Z.tar.gz` (22 files verified) |
 | 2026-12-15 | development/umkm-os-build | see log | Session 3 UI/UX redesign. Backup `.backups/pre-redesign-20261215T213431Z.tar.gz` (public/, src/, status docs; listing checked). No files deleted or moved. |
+| 2026-12-15 | development/umkm-os-build | see log | Session 4 architecture split + analytics + settings. Backup `.backups/pre-refactor-<ts>.tar.gz` (113 files verified) before moving files. `git mv` moved `apps/backend/{src,tests,public,package.json}` to `backend/`/`frontend/`; old client archived at `docs/archive/frontend-app-v0.1.js`; `API_GUIDE.md`, `CODEBASE_GUIDE.md`, `DEPLOYMENT.md` moved to `docs/archive/`; DB copied to `/tmp/umkm-dev-db-backup-<ts>.db` before migration v2 on the dev DB (`backend/data/umkm-os.db`, untracked, preserved). Temporary `_walk-*.png` screenshots made during the session were removed after final screenshots were saved. Empty leftover directories (`apps/`, `apps/backend/*`, `frontend/assets`) were removed with `rmdir` after confirming they held no files. No unrelated files deleted. |

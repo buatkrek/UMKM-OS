@@ -1,0 +1,15 @@
+{
+  "name": "umkm-os-frontend",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "UMKM OS frontend: zero-dependency ES modules SPA (Indonesian + English, light/dark theme).",
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node serve.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

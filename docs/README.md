@@ -1,52 +1,63 @@
-# UMKM OS — Product Blueprint
+# UMKM OS — Documentation Index
 
-Planning documents for UMKM OS, a mobile-first business operating system for Indonesian culinary UMKM.
+Planning and delivery documents for UMKM OS, a mobile-first business operating system for Indonesian culinary UMKM.
 
-**Status:** The blueprint (files 01–11) was written before the build. A working v0.1 now exists in `apps/backend`; see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is actually built and tested.
-**Date:** December 2026
-**Repository:** `buatkrek/UMKM-OS`
+**Status:** v0.2.0 (2026-12-15, session 4). The project is split into `backend/` (API) and `frontend/` (SPA). The product blueprint (files 01–11) was written before the build and is kept unchanged as the original plan; see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is actually built and tested.
+**Repository:** `buatkrek/UMKM-OS` · **Working branch:** `development/umkm-os-build`
 
-## Labels used in these documents
+## Start here (delivery guides, current for v0.2)
 
-- **[C]** — Confirmed requirement from the product brief.
-- **[A]** — Assumption or recommendation to validate. Do not treat as fact.
+| File | Topic |
+|---|---|
+| [README (root)](../README.md) | Overview, features, quick start, screenshots |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Install and run locally, tests |
+| [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) | Folder layout of backend/ and frontend/ |
+| [FRONTEND_GUIDE.md](FRONTEND_GUIDE.md) | Frontend modules, routing, state, theme, charts, tests |
+| [BACKEND_GUIDE.md](BACKEND_GUIDE.md) | Backend layers, config, services, conventions, tests |
+| [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | HTTP API reference including analytics, profile, settings, sessions |
+| [DATABASE_GUIDE.md](DATABASE_GUIDE.md) | SQLite, migrations v1 + v2, seed, queries, backup |
+| [FINANCIAL_ANALYTICS.md](FINANCIAL_ANALYTICS.md) | Formulas, period fairness rules, response shape, insights |
+| [USER_SETTINGS_GUIDE.md](USER_SETTINGS_GUIDE.md) | Profile, appearance, language, business preferences, security |
+| [INTERNATIONALIZATION_GUIDE.md](INTERNATIONALIZATION_GUIDE.md) | id/en dictionaries, codes+params insights, adding a language |
+| [SECURITY_GUIDE.md](SECURITY_GUIDE.md) | Security operations for developers |
+| [VERSIONS_AND_DEPENDENCIES.md](VERSIONS_AND_DEPENDENCIES.md) | Exact versions used |
+| [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) | Dev now; staging/production steps still needed |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common errors and fixes |
+| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Feature status with tests |
+| [PROJECT_DECISION_LOG.md](PROJECT_DECISION_LOG.md) | Decision history |
+| [CHANGELOG.md](../CHANGELOG.md) | Version history |
+| [screenshots/](screenshots/) | PNG screenshots of the app (mobile 390 px, light/dark, ID/EN) |
+| [archive/](archive/README.md) | Replaced v0.1 files (old client, superseded guides) |
 
-## Documents
+## Product blueprint (original plan, kept)
 
 | File | Topic |
 |---|---|
 | [01-product-overview.md](01-product-overview.md) | Executive overview, vision and mission, problem statement |
 | [02-market-personas-jtbd.md](02-market-personas-jtbd.md) | Target market, user personas, jobs-to-be-done |
 | [03-uvp-and-feature-prioritization.md](03-uvp-and-feature-prioritization.md) | Unique value proposition analysis, feature matrix, MVP scope |
-| [04-functional-requirements.md](04-functional-requirements.md) | Detailed functional requirements for the MVP and early phases |
-| [05-ux-architecture.md](05-ux-architecture.md) | Information architecture, navigation map, user journeys, screen specifications, design system direction |
-| [06-data-model.md](06-data-model.md) | Database entities, fields, and relationships |
-| [07-technical-architecture.md](07-technical-architecture.md) | Technical architecture, AI integration strategy, offline-first strategy |
-| [08-monetization.md](08-monetization.md) | Pricing plans, revenue streams by phase, trust rules |
-| [09-metrics-and-validation.md](09-metrics-and-validation.md) | Success metrics and product validation strategy |
-| [10-roadmap-and-milestones.md](10-roadmap-and-milestones.md) | Product roadmap, development milestones, final implementation sequence |
-| [11-risks.md](11-risks.md) | Risk assessment and mitigations |
+| [04-functional-requirements.md](04-functional-requirements.md) | Detailed functional requirements |
+| [05-ux-architecture.md](05-ux-architecture.md) | Information architecture, flows, screen specs |
+| [06-data-model.md](06-data-model.md) | Entities, fields, relationships |
+| [07-technical-architecture.md](07-technical-architecture.md) | Technical architecture, AI strategy, offline-first |
+| [08-monetization.md](08-monetization.md) | Pricing plans, revenue streams |
+| [09-metrics-and-validation.md](09-metrics-and-validation.md) | Success metrics and validation |
+| [10-roadmap-and-milestones.md](10-roadmap-and-milestones.md) | Roadmap and milestones |
+| [11-risks.md](11-risks.md) | Risks and mitigations |
 
-## Reading order
+Reading order for a new team member: 01 → 02 → 03 → 10 → 05 → 06 → 07.
 
-For a new team member: 01 → 02 → 03 → 10 → 05 → 06 → 07.
-For implementation planning: 03 → 04 → 06 → 07 → 10.
+## Reference folders
 
-## Build and delivery documents (v0.1)
-
-| Folder / file | Contents |
+| Folder | Contents |
 |---|---|
-| [phase-1/README.md](phase-1/README.md) | Phase 1 research kit: interviews, diary study, teardown, prototype test, pricing test |
-| [PRODUCT/](PRODUCT/PRODUCT_VISION.md) | Vision, discovery, personas, UVP, competitors, priorities, decisions, roadmap, risks, business model, journeys |
-| [TECHNICAL/](TECHNICAL/TECH_STACK.md) | Stack, architecture, database, API spec, structure, technical decisions, dependencies, versions |
+| [phase-1/](phase-1/README.md) | Phase 1 research kit: interviews, diary study, teardown, prototype test, pricing test |
+| [PRODUCT/](PRODUCT/PRODUCT_VISION.md) | Vision, discovery, personas, UVP, competitors, priorities, decisions, roadmap, risks, model, journeys |
+| [TECHNICAL/](TECHNICAL/TECH_STACK.md) | Stack, architecture, database design, API spec, technical decisions (written for the v0.1 layout; where they differ, the v0.2 guides above win) |
 | [SECURITY/](SECURITY/FILE_SAFETY_POLICY.md) | File safety policy, security overview, threat model, secure config, privacy, incident response, backup, checklist |
-| [GETTING_STARTED.md](GETTING_STARTED.md) | Install and run steps |
-| [CODEBASE_GUIDE.md](CODEBASE_GUIDE.md) | Where the code lives and how the flows work |
-| [API_GUIDE.md](API_GUIDE.md) | Endpoint examples |
-| [DATABASE_GUIDE.md](DATABASE_GUIDE.md) | Schema, migrations, seed, backup |
-| [VERSIONS_AND_DEPENDENCIES.md](VERSIONS_AND_DEPENDENCIES.md) | Exact versions used |
-| [SECURITY_GUIDE.md](SECURITY_GUIDE.md) | Security operations for developers |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Dev now; staging/production steps still needed |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common errors and fixes |
-| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Feature status with tests |
-| [PROJECT_DECISION_LOG.md](PROJECT_DECISION_LOG.md) | Decision history |
+| [archive/](archive/README.md) | Superseded files kept for history: `frontend-app-v0.1.js`, `API_GUIDE.md`, `CODEBASE_GUIDE.md`, `DEPLOYMENT.md` |
+
+## Labels used in the blueprint
+
+- **[C]** — Confirmed requirement from the product brief.
+- **[A]** — Assumption or recommendation to validate. Do not treat as fact.
