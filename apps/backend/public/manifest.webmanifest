@@ -1,0 +1,10 @@
+{
+  "name": "UMKM OS",
+  "short_name": "UMKM OS",
+  "description": "Catat penjualan, lihat laba asli, tahu langkah berikutnya.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f4",
+  "theme_color": "#0f6b4f"
+}

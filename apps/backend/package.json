@@ -1,0 +1,17 @@
+{
+  "name": "umkm-os-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UMKM OS modular monolith API and mobile-first web client",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test",
+    "migrate": "node src/migrate.js",
+    "seed": "node src/seed.js"
+  }
+}

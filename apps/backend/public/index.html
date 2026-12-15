@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6b4f">
+  <meta name="description" content="UMKM OS — catat penjualan, lihat laba asli, tahu langkah berikutnya.">
+  <title>UMKM OS</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar" class="topbar hidden">
+      <div>
+        <div id="bizName" class="biz-name">UMKM OS</div>
+        <div id="bizMeta" class="biz-meta"></div>
+      </div>
+      <button id="logoutBtn" class="btn ghost small" type="button">Keluar</button>
+    </header>
+    <main id="view" class="view"></main>
+    <nav id="bottomnav" class="bottomnav hidden" aria-label="Navigasi utama">
+      <button type="button" data-nav="home" class="nav-btn">Beranda</button>
+      <button type="button" data-nav="catat" class="nav-btn nav-primary">Catat</button>
+      <button type="button" data-nav="produk" class="nav-btn">Produk</button>
+      <button type="button" data-nav="laporan" class="nav-btn">Laporan</button>
+      <button type="button" data-nav="usaha" class="nav-btn">Usaha</button>
+    </nav>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
