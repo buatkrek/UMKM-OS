@@ -2,7 +2,7 @@
 
 Planning documents for UMKM OS, a mobile-first business operating system for Indonesian culinary UMKM.
 
-**Status:** Planning only. No application code exists yet.
+**Status:** The blueprint (files 01–11) was written before the build. A working v0.1 now exists in `apps/backend`; see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is actually built and tested.
 **Date:** December 2026
 **Repository:** `buatkrek/UMKM-OS`
 
@@ -31,3 +31,22 @@ Planning documents for UMKM OS, a mobile-first business operating system for Ind
 
 For a new team member: 01 → 02 → 03 → 10 → 05 → 06 → 07.
 For implementation planning: 03 → 04 → 06 → 07 → 10.
+
+## Build and delivery documents (v0.1)
+
+| Folder / file | Contents |
+|---|---|
+| [phase-1/README.md](phase-1/README.md) | Phase 1 research kit: interviews, diary study, teardown, prototype test, pricing test |
+| [PRODUCT/](PRODUCT/PRODUCT_VISION.md) | Vision, discovery, personas, UVP, competitors, priorities, decisions, roadmap, risks, business model, journeys |
+| [TECHNICAL/](TECHNICAL/TECH_STACK.md) | Stack, architecture, database, API spec, structure, technical decisions, dependencies, versions |
+| [SECURITY/](SECURITY/FILE_SAFETY_POLICY.md) | File safety policy, security overview, threat model, secure config, privacy, incident response, backup, checklist |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Install and run steps |
+| [CODEBASE_GUIDE.md](CODEBASE_GUIDE.md) | Where the code lives and how the flows work |
+| [API_GUIDE.md](API_GUIDE.md) | Endpoint examples |
+| [DATABASE_GUIDE.md](DATABASE_GUIDE.md) | Schema, migrations, seed, backup |
+| [VERSIONS_AND_DEPENDENCIES.md](VERSIONS_AND_DEPENDENCIES.md) | Exact versions used |
+| [SECURITY_GUIDE.md](SECURITY_GUIDE.md) | Security operations for developers |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Dev now; staging/production steps still needed |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common errors and fixes |
+| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | Feature status with tests |
+| [PROJECT_DECISION_LOG.md](PROJECT_DECISION_LOG.md) | Decision history |
