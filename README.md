@@ -18,6 +18,18 @@ Current version: **v0.1.0** — working backend API + mobile-first web client (I
 - Rule-based insights, Copilot Q&A in Indonesian, Business Simulator with break-even, Dead Stock list, Guardian alerts (cash difference, unusual expense) — the database computes, no LLM is connected.
 - Audit log on sensitive actions.
 
+## Screenshots (mobile, 390 px)
+
+| Masuk | Beranda | Catat penjualan |
+|---|---|---|
+| ![Masuk](docs/screenshots/01-masuk.png) | ![Beranda](docs/screenshots/02-beranda.png) | ![Catat penjualan](docs/screenshots/03-jual.png) |
+
+| Produk, resep | Laporan | Usaha, tutup buku |
+|---|---|---|
+| ![Resep](docs/screenshots/06-resep.png) | ![Laporan](docs/screenshots/07-laporan.png) | ![Usaha](docs/screenshots/08-usaha.png) |
+
+See [docs/screenshots/](docs/screenshots/) for all screens (also `04-struk.png`, `05-produk.png`).
+
 ## Architecture summary
 
 One Node.js 24 process (modular monolith) with a built-in SQLite database and a static single-page client served from the same origin.
@@ -35,7 +47,7 @@ apps/backend/       API + web client + tests
   src/              server, router, db, migrations, lib/, modules/
   public/           index.html, app.js, styles.css, manifest.webmanifest
   tests/            hpp.test.js, api.test.js
-docs/               blueprint, phase-1 kit, PRODUCT/, TECHNICAL/, SECURITY/, guides
+docs/               blueprint, phase-1 kit, PRODUCT/, TECHNICAL/, SECURITY/, guides, screenshots/
 scripts/            dev.sh, test.sh, backup.sh
 ```
 

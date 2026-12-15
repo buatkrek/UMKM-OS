@@ -2,6 +2,26 @@
 
 All notable changes to UMKM OS. Format follows Keep a Changelog; versions use SemVer.
 
+## [Unreleased] — 2026-12-15 (session 3)
+
+### Changed
+
+- UI/UX redesign of the whole web client (`apps/backend/public`). No API, database, or business logic changed.
+- New design system in `styles.css`: color tokens, type scale, spacing, radii, buttons, forms, cards, badges, toasts; mobile-first with 320 px to desktop checks.
+- Navigation: top bar with brand mark, 5-tab bottom nav with icons and a raised center "Catat" button; mobile-first layout up to 720 px content width.
+- Beranda: green profit hero with vs-yesterday chip, quick actions (Jual, Pengeluaran, Tutup Buku), 4 stat cards, low-stock and expiring lists, recent transactions with payment icons.
+- Catat: 4 compact tabs that fit a 360 px screen; product tiles with in-cart quantity badge; discount updates the total live; payment method as pill choices; styled receipt state.
+- Produk: menu cards with price, HPP, margin, badges; restyled inline edit, recipe editor, ingredient and purchase forms.
+- Laporan: daily sales bar chart (7/30 days), ranked profit bars, expense share bars, simulator result with profit change, CSV buttons with icons, Copilot quick-question chips.
+- Usaha: cash statement for closing, closing history, settings, staff list with avatar, collapsible add-cashier and change-PIN forms.
+- Loading skeletons, retry-able error cards, and consistent empty states.
+- Sale save no longer re-renders the view twice.
+
+### Added
+
+- Inline SVG icon set (no new dependencies, no external fonts or images).
+- Screenshots under `docs/screenshots/` (8 PNG files).
+
 ## [0.1.0] — 2026-12-15
 
 First working build. Branch `development/umkm-os-build`.

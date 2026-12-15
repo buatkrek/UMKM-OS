@@ -2,6 +2,15 @@
 
 Newest first. Format: date, decision, alternatives, reason, who/what it affects.
 
+## 2026-12-15 — Session 3 (UI/UX redesign)
+
+| # | Decision | Alternatives | Reason |
+|---|---|---|---|
+| D-019 | Keep the same render functions, IDs, and API calls; redesign markup, CSS, and helpers only | New framework (React/Vue) | Preserves all working flows; zero dependencies; works on low-end Android |
+| D-018 | Inline SVG icons in a small `ICONS` map; system fonts only | Icon font, emoji, icon package | No network requests, no new dependency, crisp at any size, CSP-safe |
+| D-017 | Charts drawn with CSS bars from existing `by_day`, `top_products`, `expenses_by_category` data | Chart library, canvas | No dependency, tiny DOM cost, readable on 360 px screens |
+| D-016b | Payment method uses pill radio choices instead of a `<select>`; discount updates total live | Keep select | Fewer taps at the counter; same `payment_method` values sent to the API |
+
 ## 2026-12-15 — Session 2 (build)
 
 | # | Decision | Alternatives | Reason |

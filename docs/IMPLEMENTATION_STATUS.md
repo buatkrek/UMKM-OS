@@ -1,6 +1,6 @@
 # IMPLEMENTATION STATUS
 
-**Last updated:** 2026-12-15 (session 2). **Branch:** `development/umkm-os-build`.
+**Last updated:** 2026-12-15 (session 3). **Branch:** `development/umkm-os-build`.
 Statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, BLOCKED, DEFERRED.
 `TESTED` = the relevant automated tests passed (`npm test`: 22/22 on 2026-12-15) and, where noted, the flow was checked in a real browser.
 
@@ -37,7 +37,8 @@ Statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, BLOCKED, DEFERRED.
 | Dead Stock Rescue | IMPLEMENTED | `src/modules/insights.js` | API smoke test | Lists slow products, expiring lots, slow ingredients, text suggestions. No recommendation tracking/outcome |
 | Smart Business Guardian | IMPLEMENTED | `src/modules/insights.js` | API test (insight cards) | Cash difference > tolerance, unusual expense; neutral wording. No employee-level checks |
 | Feedback on insights | TESTED | `src/modules/insights.js` | API test | Stored in audit log only |
-| Web client (Indonesian, mobile-first) | IMPLEMENTED, browser-checked | `apps/backend/public/` | Playwright check on 2026-12-15: login, sale, report, copilot, simulator, recipe editor, closing preview | No UI automation tests in repo |
+| Web client (Indonesian, mobile-first) | IMPLEMENTED, browser-checked | `apps/backend/public/` | Playwright check on 2026-12-15: login, sale, expense, report, copilot, simulator, recipe editor, closing preview, 320/360/390/1024 px overflow check | No UI automation tests in repo |
+| UI/UX redesign + design system (session 3) | IMPLEMENTED, browser-checked | `public/styles.css`, `public/index.html`, `public/app.js` | Browser check on 2026-12-15: sale with discount + cash change, receipt, expense, tabs, product/recipe forms, reports chart, Copilot, simulator, closing preview; no page errors; no horizontal overflow at 320, 360, 390, 1024 px | Screenshots in `docs/screenshots/`. No automated UI tests |
 
 ## Not started
 
@@ -60,8 +61,8 @@ Statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, BLOCKED, DEFERRED.
 ## Known bugs / cleanup backlog
 
 1. `src/modules/insights.js` has two unused imports suppressed with `void`; remove.
-2. `public/app.js` sale save path re-renders twice; harmless.
-3. No automated test for opname, waste, change-PIN, member login by an existing user.
+2. No automated test for opname, waste, change-PIN, member login by an existing user.
+3. No automated UI tests; the web client is checked by hand in a browser.
 4. Rate limit uses socket IP; behind a proxy all clients may share one bucket.
 5. Demo seed DB is local only (`apps/backend/data/`, ignored).
 
