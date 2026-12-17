@@ -236,4 +236,47 @@ export const migrations = [
       CREATE INDEX idx_transaction_items_tx_product ON transaction_items(transaction_id, product_id);
     `,
   },
+  {
+    // Session 6: Google Sign-In links, demo environment flag, short-lived OAuth state and
+    // one-time sign-in codes, and an audit-log lookup index. Additive and data-preserving.
+    version: 3,
+    name: "google_auth_demo_environment",
+    sql: `
+      ALTER TABLE users ADD COLUMN google_sub TEXT;
+      ALTER TABLE users ADD COLUMN google_email TEXT;
+      ALTER TABLE users ADD COLUMN google_linked_at TEXT;
+      CREATE UNIQUE INDEX idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL;
+      ALTER TABLE businesses ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0;
+
+      CREATE TABLE oauth_states (
+        state_hash TEXT PRIMARY KEY,
+        mode TEXT NOT NULL CHECK (mode IN ('login','link')),
+        user_id TEXT,
+        session_id TEXT,
+        redirect_to TEXT,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE oauth_codes (
+        code_hash TEXT PRIMARY KEY,
+        token TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE INDEX idx_audit_business_action ON audit_logs(business_id, action, created_at);
+      CREATE INDEX idx_audit_business_created ON audit_logs(business_id, created_at);
+      CREATE INDEX idx_transactions_void_of ON transactions(void_of, business_id);
+      CREATE INDEX idx_movements_business_date ON inventory_movements(business_id, business_date);
+
+      CREATE TABLE onboarding_events (
+        business_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        event TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (business_id, user_id, event)
+      );
+    `,
+  },
 ];

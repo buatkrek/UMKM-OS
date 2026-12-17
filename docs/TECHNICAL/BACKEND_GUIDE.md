@@ -46,6 +46,33 @@ cd backend && npm test
 | `tests/api.test.js` | Auth, onboarding, roles, products/recipes, sales/void, purchases, closing, reports, CSV, insights, Copilot, simulator, isolation |
 | `tests/analytics.test.js` | Periods, fair comparisons, metrics, exclusions, insights |
 | `tests/settings.test.js` | Preferences, isolation, profile, sessions, change PIN, business preferences, cashier limits |
-| `tests/operations.test.js` (new) | Purchase → opname → waste movements and role limits; expense list/void/report exclusion; adding an existing user as cashier |
+| `tests/operations.test.js` | Purchase → opname → waste movements and role limits; expense list/void/report exclusion; adding an existing user as cashier |
+| `tests/export.test.js` (session 6) | Excel export: custom range + comparison, month/quarter/year/custom ranges equal to the Analytics report, empty period, RBAC/validation/isolation, large full-year export |
+| `tests/demo.test.js` (session 6) | Demo dataset coverage and relationships, totals/HPP snapshots/stock ledger/closing cash integrity, analytics + export + simulator + dead stock consistency, Copilot answers vs SQL, isolation and reproducible reset, unavailable demo entry |
+| `tests/googleAuth.test.js` (session 6) | Google auth with a fake client (disabled config, new sign-up + one-time code, existing login/logout/revoked session, no auto-merge + linking + conflicts, Google-only unlink, cancelled/unverified/bad state/replay/expired/exchange failure) and real RS256 + JWKS verification |
+| `tests/maturity.test.js` (session 6) | Audit log details/filters/pagination/immutability/RBAC/isolation; cashier permission matrix; onboarding checklist progress and report-view event |
 
-Result 2026-12-17: **36 tests, 36 pass**.
+Result 2026-12-17 (session 6): **57 tests, 57 pass**.
+
+## Session 6 backend modules (v0.3.0)
+
+| File | Responsibility |
+|---|---|
+| `src/lib/xlsx.js` | Zero-dependency XLSX writer: ZIP (deflate + CRC32), workbook/worksheets/styles XML, inline strings, number formats, frozen panes, autofilter, merges, widths. Exports `buildXlsx`, `STYLE`, `colLetter`, `excelDateSerial` |
+| `src/services/analyticsExport.js` | `buildAnalyticsWorkbook(db, businessId, filters, ctx)` and `analyticsExportFilename(report)`; 7 sheets, notes, totals, summary/unavailable handling |
+| `src/controllers/analyticsController.js` | `GET /v1/analytics/export.xlsx` (owner) |
+| `src/repositories/analyticsRepository.js` | Added `exportTransactions`, `exportSaleItems`, `exportExpenses`, `productPerformance` |
+| `src/http.js`, `src/middleware/security.js` | `{ __buffer, status, headers }` responses via `sendBuffer` with security headers |
+| `src/services/demoSeed.js` | Deterministic demo dataset (`DEMO`, `PRODUCTS`, `INGREDIENTS`, `ingredientCostAt`, `demoExists`, `demoEndDate`, `seedDemoData`) |
+| `src/seedDemo.js` | CLI: `node src/seedDemo.js [--reset]` / `npm run seed:demo` / `npm run demo:reset` |
+| `src/services/googleAuth.js` | `googleEnabled`, `createGoogleClient` (buildAuthUrl, exchangeAndVerify, verifyIdToken, JWKS cache; injectable `fetchImpl`, `now`) |
+| `src/modules/googleAuthRoutes.js` | Google routes (`/v1/auth/config`, `/start`, `/callback`, `/exchange`, `/link/start`, `/status`, `/unlink`) and demo routes (`POST /v1/auth/demo`, `POST /v1/demo/reset`) |
+| `src/modules/audit.js` | `GET /v1/audit-logs`, `GET /v1/onboarding`, `POST /v1/onboarding/event` |
+| `src/modules/insights.js` | `answerAdvanced()` historical intents in front of existing Copilot intents; `copilotPeriod()` for named years/last year; existing insights/dead-stock/feedback untouched |
+| `src/config/index.js` | `google: { clientId, clientSecret, redirectUri }`, `appOrigin` |
+| `src/server.js` | `buildApp({ ..., google, appOrigin })`; `startServer` injects a fake Google client only when `overrides.google.buildAuthUrl` is a function, otherwise `createGoogleClient(cfg.google)` |
+| `src/modules/auth.js`, `src/services/settingsService.js` | `userPublic` includes `google_linked`/`google_email`; `businessPublic` includes `is_demo`; `/v1/auth/me` selects Google columns |
+| `src/lib/crypto.js` | Added `timingSafeEqualHex` |
+| `tests/helpers.js` | `startTestServer({ google, appOrigin, ... })` defaults to Google disabled and `appOrigin: "https://app.test"` |
+
+Operational scripts live in `scripts/`: `backup.sh`, `restore.sh`, `db-check.mjs` (see `docs/SECURITY/BACKUP_AND_RECOVERY.md`).

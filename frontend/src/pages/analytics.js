@@ -4,9 +4,9 @@ import { S, $, view } from "../state.js";
 import { t, fmtMoney, fmtNumber, fmtDate, fmtPct, monthLabel } from "../i18n/index.js";
 import { icon } from "../components/icons.js";
 import {
-  esc, on, each, pageHead, loadingView, errorView, emptyState, insightCard, homeStat, daysBetween, addDays,
+  esc, on, each, pageHead, loadingView, errorView, emptyState, insightCard, homeStat, daysBetween, addDays, toast,
 } from "../components/ui.js";
-import { api } from "../services/api.js";
+import { api, authToken } from "../services/api.js";
 import { setActiveNav } from "../shell.js";
 import { go } from "../navigation.js";
 
@@ -106,6 +106,8 @@ export async function enterAnalytics(quiet = false) {
   if (!validateFilters()) { renderAnalytics(); return; }
   try {
     S.analyticsReport = await api("GET", `/v1/analytics/report?${computeQuery()}`);
+    // First report view completes the onboarding checklist step (fire-and-forget).
+    api("POST", "/v1/onboarding/event", { event: "report_viewed" }).catch(() => {});
     renderAnalytics();
   } catch (err) {
     errorView(err, () => enterAnalytics());
@@ -349,6 +351,59 @@ function topProductsCard(r) {
   </div>`;
 }
 
+// Downloads the Excel workbook built by the backend for the exact filters currently applied.
+async function exportExcel() {
+  readFilters();
+  if (!validateFilters()) { renderAnalytics(); return; }
+  const btn = $("aExport");
+  const original = btn ? btn.innerHTML : "";
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = t("analytics.exporting"); }
+    const res = await fetch(`/v1/analytics/export.xlsx?${computeQuery()}`, { headers: { Authorization: `Bearer ${authToken()}` } });
+    if (!res.ok) {
+      let msg = t("analytics.exportFailed");
+      try {
+        const data = await res.json();
+        if (data && data.error && data.error.message) msg = data.error.message;
+      } catch { /* keep the generic message */ }
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    const cd = res.headers.get("content-disposition") || "";
+    const match = /filename="?([^";]+)"?/i.exec(cd);
+    const pa = S.analyticsReport ? S.analyticsReport.period_a : null;
+    const filename = match ? match[1] : `UMKM-OS-Analytics-${pa ? pa.from : "export"}-to-${pa ? pa.to : ""}.xlsx`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(t("analytics.exportedToast", { file: filename }));
+  } catch (err) {
+    toast(err.message || t("analytics.exportFailed"));
+  } finally {
+    if (btn && $("aExport") === btn) { btn.disabled = false; btn.innerHTML = original; }
+  }
+}
+
+function exportCard() {
+  const r = S.analyticsReport;
+  const range = r ? `${fmtDate(r.period_a.from)} – ${fmtDate(r.period_a.to)}` : "";
+  const comp = r && r.period_b ? t("analytics.exportCompare", { from: fmtDate(r.period_b.from), to: fmtDate(r.period_b.to) }) : "";
+  return `<div class="card export-card">
+    <div class="export-row">
+      <div class="export-text">
+        <div class="list-title">${icon("download")} ${esc(t("analytics.exportTitle"))}</div>
+        <div class="list-sub">${esc(t("analytics.exportHint", { range }))}${esc(comp)}</div>
+      </div>
+      <button class="btn primary" id="aExport" type="button">${icon("download")} ${esc(t("analytics.exportExcel"))}</button>
+    </div>
+  </div>`;
+}
+
 function renderAnalytics() {
   const r = S.analyticsReport;
   if (!r) return;
@@ -368,6 +423,7 @@ function renderAnalytics() {
     ${pageHead(t("laporan.title"), t("laporan.sub", { from: fmtDate(r.period_a.from), to: fmtDate(r.period_a.to) }))}
     ${reportTabs()}
     ${filterCard()}
+    ${exportCard()}
     <div class="card period-card">
       ${periodLine(t("analytics.periodA"), r.period_a, partialA)}
       ${r.period_b ? periodLine(t("analytics.periodB"), r.period_b, false) : ""}
@@ -448,6 +504,7 @@ function renderAnalytics() {
     S.analytics.showAllDays = false;
     enterAnalytics();
   });
+  on("aExport", "click", () => { exportExcel(); });
   each("[data-ashowdays]", "click", () => {
     readFilters();
     S.analytics.showAllDays = !S.analytics.showAllDays;

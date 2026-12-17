@@ -66,6 +66,7 @@ function businessPublic(b) {
     day_start_hour: b.day_start_hour,
     cash_tolerance: b.cash_tolerance,
     currency: b.currency || "IDR",
+    is_demo: Boolean(b.is_demo),
   };
 }
 
@@ -83,6 +84,8 @@ export function getProfile(db, session, business) {
       created_at: user.created_at,
       last_login_at: user.last_login_at || null,
       updated_at: user.updated_at || null,
+      google_linked: Boolean(user.google_sub),
+      google_email: user.google_email || null,
     },
     account: {
       role: membership ? membership.role : session.role || null,

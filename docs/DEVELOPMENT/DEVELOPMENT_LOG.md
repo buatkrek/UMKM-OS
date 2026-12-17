@@ -64,3 +64,58 @@ See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) and [FEATURE_AUDIT.md](FEATURE_AUDIT.md) 
 ### Dev database note
 
 The development database was not reset. Two audit records stay in it: a voided expense (`Uji audit`, 1,234) and a waste movement on "Cup plastik" (0.01 pcs). All temporary settings changes (name, avatar, business phone/address, default period, theme, language, formats, PIN) were reverted to their previous values.
+
+---
+
+## Session 6 — 2026-12-17 (v0.3.0): Excel export, demo environment, Google auth, maturity
+
+### Phase 6.1 — Analytics Excel export
+
+- New `backend/src/lib/xlsx.js` (ZIP via `node:zlib.deflateRawSync` + CRC32; OOXML workbook/worksheet/styles; inline strings; number formats Rp, percent, date, decimal, integer; frozen panes, autofilter, merged titles, column widths).
+- `backend/src/services/analyticsExport.js` builds up to 7 sheets from `buildAnalyticsReport()` + detail queries with identical scope (`business_id`, `BETWEEN from AND to`, completed sales, recorded expenses, historical `hpp_snapshot`). Empty period → Executive Summary + Period Comparison only. Filename includes range and optional comparison.
+- `analyticsRepository.js`: `exportTransactions`, `exportSaleItems`, `exportExpenses`, `productPerformance`. Route `GET /v1/analytics/export.xlsx` (owner). `http.js` + `middleware/security.js`: `sendBuffer` for binary responses.
+- Frontend: export card + button on Analytics using the active filters, `fetch` + blob download, filename from `Content-Disposition`, toasts, i18n keys.
+- `backend/tests/export.test.js`: 5 tests (custom + comparison, month/quarter/year vs report, empty period, RBAC/validation/isolation, large full year).
+
+### Phase 6.2 — Demo environment
+
+- Migration v3 (additive): `users.google_sub/google_email/google_linked_at` + unique partial index, `businesses.is_demo`, `oauth_states`, `oauth_codes`, `onboarding_events`, indexes `idx_audit_business_action`, `idx_audit_business_created`, `idx_transactions_void_of`, `idx_movements_business_date`.
+- `backend/src/services/demoSeed.js` + CLI `backend/src/seedDemo.js`: fixed IDs, PRNG seed 20241217, 2024-01-01 → 2026-12-17 (capped at today), 8 products, 16 ingredients, 7 recipes, 9 categories, 16,300 transactions (8 voided), 27,063 items, 1,296 purchases, 19,376 movements, 530 expenses, 1,081 closings, 97 waste, 452 opname, 402 audit rows. Realistic growth, weekday/weekend, seasonal, cost, product lifecycle, cash differences; stock never negative; HPP snapshots from historical costs.
+- Routes `POST /v1/auth/demo`, `POST /v1/demo/reset` (demo owner only). Reset keeps the business row, demo user, and sessions; deletes only demo child rows.
+- Frontend: Try Demo on login/register, DEMO badge in top bar, demo reset card in Usaha.
+- `backend/tests/demo.test.js`: 6 tests (coverage/relationships, totals/HPP/stock/closing integrity, analytics/export/simulator/dead-stock consistency, Copilot, isolation/reset, unavailable demo).
+
+### Phase 6.3 — Google Sign-In / Sign-Up
+
+- `backend/src/services/googleAuth.js`: `createGoogleClient` (auth URL, server-side code exchange, RS256 ID token verification via JWKS cache with key rotation, issuer/audience/expiry/iat checks), injectable fetch/now for tests.
+- `backend/src/modules/googleAuthRoutes.js`: config, start, callback (state row + HttpOnly SameSite=Lax cookie, one-time use), exchange (one-time code → session), link start/status/unlink. No auto-merge by email; Google-only accounts cannot unlink. Config env `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `APP_ORIGIN`.
+- Frontend: Continue with Google button on login and registration (shown only when enabled), return-URL handler in `main.js`, Google card in Settings → Keamanan, translated error toasts.
+- `backend/tests/googleAuth.test.js`: 8 tests with a fake client and with real RSA keys + JWKS.
+
+### Phase 6.4 — Copilot with demo data
+
+- `backend/src/modules/insights.js`: added historical intents in front of the existing ones — two-year comparison, YTD vs same period last year, best net-profit month, ingredient cost increases from purchases, declining products (period over period), recommendations (labelled suggestions with basis). Existing intents kept; named-year periods now respected for product/expense/profit questions. Unknown questions return `understood: false`.
+- Verified with demo data in `demo.test.js` and in the browser (chips: Omzet 2024 vs 2025, Bulan laba tertinggi, Produk menurun, Kenaikan harga bahan).
+
+### Phase 6.5 — Audit log, RBAC, onboarding, backup/restore, notifications evaluation
+
+- `backend/src/modules/audit.js`: `GET /v1/audit-logs` (owner only; limit/action/before cursor), `GET /v1/onboarding`, `POST /v1/onboarding/event`. No audit write/delete endpoints.
+- Frontend: Usaha → Riwayat aktivitas (owner, filter, load more); Home → Langkah awal checklist (owners, hidden for demo and when complete); report-view event fired on Laporan/Analytics.
+- `backend/tests/maturity.test.js`: 3 tests (audit detail/pagination/immutability/isolation, cashier RBAC matrix, onboarding).
+- `scripts/backup.sh` (validated, checksum, history), `scripts/restore.sh` (validate, confirm, pre-restore safety backup, atomic replace), `scripts/db-check.mjs`. Tested with a temp copy of the dev DB.
+- Notification center: evaluated and deliberately not built; existing data-driven surfaces cover the signals (documented in `docs/FEATURES/AUDIT_LOG_AND_BACKUP.md`).
+
+### Phase 6.6 — Tests and browser verification
+
+- Backend: **57 tests, 57 pass** (`cd backend && npm test`). Frontend: **4 tests, 4 pass** (`cd frontend && npm test`); `node --check` on changed modules.
+- Dev server restarted on port 3000; migration v3 applied to the dev DB; `npm run seed:demo` added the demo business (existing businesses untouched).
+- Browser (Playwright): auth screen Try Demo (Google hidden without credentials), register tab, Demo home with DEMO badge and no onboarding card, real owner onboarding 6/7 → completes after opening report and card disappears, real owner audit card with rows and no demo reset card, Analytics June-2025 export downloaded twice (previous and year-ago comparisons) with correct filenames/toasts and UI figures equal to the workbook (revenue 17,509,500; COGS 5,432,672; gross 12,076,828; expenses 6,119,000; net 5,957,828; 447 transactions), workbook checked with Python `zipfile`/`xml.etree` (7 sheets, formats 164–168, frozen panes, autofilters, 69,741 bytes), Copilot chips answered from demo data, demo reset with confirmation (16,300 transactions rebuilt) and audit filter `demo.reset`, Google error redirects and bogus exchange code show translated toasts and clean the URL, mocked `google_enabled: true` renders the Google button (G mark, href `/v1/auth/google/start`, divider) — 375/768/1280 px, no horizontal overflow on home/analytics/usaha/produk/login.
+- Found and fixed during verification: duplicate separator in the export hint; `401` from `/v1/auth/google/exchange` was treated as session expiry (now a credential error); demo reset foreign-key failure on `businesses` (business row now updated in place).
+
+### Phase 6.7 — Documentation
+
+New: `docs/FEATURES/ANALYTICS_EXCEL_EXPORT.md`, `docs/FEATURES/DEMO_ENVIRONMENT.md`, `docs/FEATURES/GOOGLE_SIGN_IN.md`, `docs/FEATURES/AUDIT_LOG_AND_BACKUP.md`. Updated: `README.md`, `CHANGELOG.md`, `docs/README.md`, `.env.example`, `docs/API_DOCUMENTATION.md`, `docs/DATABASE_GUIDE.md`, `docs/DEVELOPMENT/{FEATURE_AUDIT,IMPLEMENTATION_STATUS,DEVELOPMENT_LOG,DECISION_LOG,KNOWN_ISSUES}.md`, `docs/TECHNICAL/{FRONTEND_GUIDE,BACKEND_GUIDE,PROJECT_STRUCTURE}.md`, `docs/SECURITY/{SECURITY_GUIDE,BACKUP_AND_RECOVERY}.md`, `docs/FEATURES/USER_SETTINGS_GUIDE.md`, `docs/VERSIONS_AND_DEPENDENCIES.md`.
+
+### Known limitations after session 6
+
+See [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Short list: live Google login needs credentials; no notification inbox/push; no customers/suppliers/receivables; no Excel import; no per-business restore; API errors remain Indonesian.

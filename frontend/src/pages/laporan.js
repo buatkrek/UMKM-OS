@@ -44,6 +44,8 @@ export async function enterLaporan() {
     S.report = { ...report, from, to };
     S.insights = ins.cards || [];
     S.deadStock = ds;
+    // First report view completes the onboarding checklist step (fire-and-forget).
+    api("POST", "/v1/onboarding/event", { event: "report_viewed" }).catch(() => {});
     renderLaporanSummary();
   } catch (err) {
     errorView(err, enterLaporan);
@@ -195,6 +197,10 @@ function renderLaporanSummary() {
         <button class="chip-btn" type="button" data-q="${esc(t("copilot.qProfit"))}">${esc(t("copilot.chipProfit"))}</button>
         <button class="chip-btn" type="button" data-q="${esc(t("copilot.qProduct"))}">${esc(t("copilot.chipProduct"))}</button>
         <button class="chip-btn" type="button" data-q="${esc(t("copilot.qStock"))}">${esc(t("copilot.chipStock"))}</button>
+        <button class="chip-btn" type="button" data-q="${esc(t("copilot.qYear"))}">${esc(t("copilot.chipYear"))}</button>
+        <button class="chip-btn" type="button" data-q="${esc(t("copilot.qBestMonth"))}">${esc(t("copilot.chipBestMonth"))}</button>
+        <button class="chip-btn" type="button" data-q="${esc(t("copilot.qDeclining"))}">${esc(t("copilot.chipDeclining"))}</button>
+        <button class="chip-btn" type="button" data-q="${esc(t("copilot.qCostUp"))}">${esc(t("copilot.chipCostUp"))}</button>
       </div>
       <form id="copilotForm" class="inline-row">
         <input id="fQuestion" maxlength="300" placeholder="${esc(t("copilot.placeholder"))}" required aria-label="${esc(t("copilot.askAria"))}">

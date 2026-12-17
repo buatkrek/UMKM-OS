@@ -14,7 +14,7 @@ export function requireBusiness(session) {
   return session.business_id;
 }
 
-function createSession(db, userId, businessId, role, ttlHours) {
+export function createSession(db, userId, businessId, role, ttlHours) {
   const token = newToken();
   const expires = new Date(Date.now() + ttlHours * 3600 * 1000).toISOString();
   db.prepare("INSERT INTO sessions (id, user_id, business_id, role, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
@@ -35,11 +35,19 @@ function pinOk(pin) {
   return s;
 }
 
-function userPublic(u) {
-  return { id: u.id, name: u.name, phone: u.phone, email: u.email || null, avatar: u.avatar || "brand" };
+export function userPublic(u) {
+  return {
+    id: u.id,
+    name: u.name,
+    phone: u.phone,
+    email: u.email || null,
+    avatar: u.avatar || "brand",
+    google_linked: Boolean(u.google_sub),
+    google_email: u.google_email || null,
+  };
 }
 
-function businessPublic(b) {
+export function businessPublic(b) {
   if (!b) return null;
   return {
     id: b.id,
@@ -51,6 +59,7 @@ function businessPublic(b) {
     day_start_hour: b.day_start_hour,
     cash_tolerance: b.cash_tolerance,
     currency: b.currency || "IDR",
+    is_demo: Boolean(b.is_demo),
   };
 }
 
@@ -107,7 +116,7 @@ export function registerAuthRoutes(router, { sessionTtlHours }) {
   });
 
   router.add("GET", "/v1/auth/me", ({ db, session }) => {
-    const user = db.prepare("SELECT id, name, phone, email, avatar FROM users WHERE id = ?").get(session.user_id);
+    const user = db.prepare("SELECT id, name, phone, email, avatar, google_sub, google_email FROM users WHERE id = ?").get(session.user_id);
     const business = session.business_id ? businessPublic(getBusiness(db, session.business_id)) : null;
     return {
       body: {

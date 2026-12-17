@@ -1,7 +1,7 @@
 import { AppError, badRequest } from "./errors.js";
 import { createAuthenticator } from "./middleware/auth.js";
 import { createRateLimiter } from "./middleware/rateLimit.js";
-import { sendJson, sendText } from "./middleware/security.js";
+import { sendBuffer, sendJson, sendText } from "./middleware/security.js";
 import { createStaticHandler } from "./middleware/staticFiles.js";
 
 export function compilePath(pattern) {
@@ -98,6 +98,8 @@ export function createRouter({ db, frontendDir = null, sessionTtlHours = 24 * 30
       if (res.writableEnded) return;
       if (result === undefined) {
         sendJson(res, 200, { ok: true });
+      } else if (result && result.__buffer !== undefined) {
+        sendBuffer(res, result.status || 200, result.__buffer, result.headers || {});
       } else if (result && result.__text !== undefined) {
         sendText(res, result.status || 200, result.__text, result.headers || {});
       } else {

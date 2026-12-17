@@ -18,6 +18,11 @@ export function sendJson(res, status, body) {
   res.end(payload);
 }
 
+export function sendBuffer(res, status, buffer, headers = {}) {
+  res.writeHead(status, { "Content-Length": buffer.length, "Cache-Control": "no-store", ...SECURITY_HEADERS, ...headers });
+  res.end(buffer);
+}
+
 export function sendText(res, status, text, headers = {}) {
   res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS, ...headers });
   res.end(text);

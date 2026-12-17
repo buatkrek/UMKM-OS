@@ -1,6 +1,6 @@
 # DATABASE GUIDE
 
-**Status:** v0.2. SQLite through Node's built-in `node:sqlite`. Design background: [TECHNICAL/DATABASE_DESIGN.md](TECHNICAL/DATABASE_DESIGN.md) (written for v1; this guide is current).
+**Status:** v0.3 (schema version 3). SQLite through Node's built-in `node:sqlite`. Design background: [TECHNICAL/DATABASE_DESIGN.md](TECHNICAL/DATABASE_DESIGN.md) (written for v1; this guide is current).
 
 ## Technology and location
 
@@ -10,7 +10,7 @@
 | Driver | `node:sqlite` `DatabaseSync` (synchronous, single process) |
 | Local file | `backend/data/umkm-os.db` (override with `DB_PATH`) |
 | Tests | in-memory (`:memory:`), fresh for each test server |
-| Seed | `backend/src/seed.js` → `npm run seed` (from `backend/`) |
+| Seed | `backend/src/seed.js` → `npm run seed` (small dev seed) and `backend/src/seedDemo.js` → `npm run seed:demo` / `npm run demo:reset` (isolated 3-year demo; not a migration) |
 
 The `data/` directory contents (`*.db`, `*.db-wal`, `*.db-shm`) are in `.gitignore`. Never commit a database file.
 
@@ -94,9 +94,32 @@ The analytics report is served by `backend/src/repositories/analyticsRepository.
 
 If query plans become slow on large data sets, check `EXPLAIN QUERY PLAN` for the composite indexes added in v2.
 
+### Migration v3 — `google_auth_demo_environment` (new in v0.3)
+
+Additive only:
+
+| Change | Purpose |
+|---|---|
+| `users.google_sub TEXT`, `users.google_email TEXT`, `users.google_linked_at TEXT` + unique partial index on `google_sub` where not null | Google identity linked to an account; one Google account per user. Google-only users have phone `google:<sub>` and a pin hash starting with `!google:` (unusable for login) |
+| `businesses.is_demo INTEGER NOT NULL DEFAULT 0` | Marks the isolated demo business (`demo-biz`); reset only touches rows whose business has `is_demo = 1` |
+| `oauth_states` table (`state_hash` PK, `mode` login/link, `user_id`, `session_id`, `redirect_to`, `expires_at`, `created_at`) | One-time OAuth state, stored as SHA-256 hash, 10-minute TTL; cleaned on new OAuth starts |
+| `oauth_codes` table (`code_hash` PK, `token`, `expires_at`, `created_at`) | One-time SPA exchange codes (2-minute TTL) that map to a created session; deleted on use |
+| `onboarding_events` table (`business_id`, `user_id`, `event`, `created_at`, PK `(business_id, user_id, event)`) | Tracks the `report_viewed` onboarding step; deleted for the demo business on reset |
+| Indexes `idx_audit_business_action (business_id, action, created_at)` and `idx_audit_business_created (business_id, created_at)` | Audit log filters and cursor pagination |
+| Index `idx_transactions_void_of (void_of)` | Fast lookup of void reversals; keeps demo reset fast |
+| Index `idx_movements_business_date (business_id, business_date)` | Purchases/movements by period (ingredient cost increases, stock checks) |
+
+Dev DB state on 2026-12-17: schema version 3; businesses "Warung Bu Sari" and "Warung Pak Misran" (real) plus "Kedai Rasa Nusantara" (`demo-biz`, `is_demo = 1`). Demo data seeding is separate from migrations and never runs on startup.
+
 ## Backup and restore
 
-Manual tar/copy steps: [SECURITY/BACKUP_AND_RECOVERY.md](SECURITY/BACKUP_AND_RECOVERY.md). From the repo root, `bash scripts/backup.sh` creates a timestamped `.backups/db-<ts>.tar.gz` of `backend/data/umkm-os.db` and verifies the archive. Restore = stop the server, keep the current file under a new name, put the backup in place, restart. Back up before every migration.
+Back up before every migration. From the repo root:
+
+- `scripts/backup.sh` — validates the live DB (`scripts/db-check.mjs`), writes `.backups/db-<UTC timestamp>.tar.gz` (never overwrites), verifies the archive by listing and extracting it and running the DB check on the extracted file, writes `.sha256`, and appends to `.backups/history.log`. `DB_PATH` and `BACKUP_DIR` override the defaults.
+- `scripts/restore.sh <archive>` or `scripts/restore.sh --latest` — validates the archive (and checksum when present), requires confirmation (interactive `RESTORE` or `CONFIRM_RESTORE=yes`), keeps a safety backup of the current DB as `pre-restore-<ts>.tar.gz`, replaces the DB atomically, re-checks integrity, and logs to `history.log`. Stop the backend before restoring.
+- `scripts/db-check.mjs <file>` — standalone SQLite integrity + required-table + schema-version check.
+
+Details and security notes: [SECURITY/BACKUP_AND_RECOVERY.md](SECURITY/BACKUP_AND_RECOVERY.md).
 
 ## Production configuration
 

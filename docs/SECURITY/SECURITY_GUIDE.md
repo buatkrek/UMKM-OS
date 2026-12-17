@@ -55,3 +55,45 @@ Operational security guide for developers. Wider background and threat model: [.
 - Error-message localization via codes (currently Indonesian only).
 - Automated backup schedule, monitoring, and a secret-scanning check in CI.
 - Optional: email verification, account deletion/data export for privacy requests.
+
+## Session 6 security additions (v0.3.0)
+
+### Google OAuth 2.0 / OIDC
+
+| Control | Implementation |
+|---|---|
+| Client secret stays on the backend | Token exchange is server-side (`services/googleAuth.js`); the frontend only sees `/v1/auth/config` booleans |
+| CSRF / state protection | Random 256-bit state; SHA-256 hash stored in `oauth_states` with mode, user, 10-minute TTL; raw state in an `HttpOnly; SameSite=Lax; Path=/v1/auth/google` cookie (`Secure` when `X-Forwarded-Proto: https`); callback requires row + cookie match (constant-time), state row deleted on first read, expiry checked |
+| Token verification | ID token must be RS256, verified with the Google JWKS key for the token's `kid` (cache per `Cache-Control: max-age`, clamped 300–3600 s, refresh once on unknown `kid`), signature checked, `iss` in {`https://accounts.google.com`, `accounts.google.com`}, `aud` = client ID, `exp` in the future, `iat` not in the future (60 s skew), non-empty `sub` |
+| No token in URL | Callback redirects with a one-time 2-minute code (`oauth_codes`, hashed); the SPA exchanges it for the session; the code is deleted on first use or when expired; the session itself is checked (not revoked, not expired) before returning the token |
+| No automatic merge | A Google login never attaches to an existing account by email; it returns `account_exists`. Linking requires an authenticated session; the target user id comes from the state row, never from the request body |
+| Duplicate accounts | Unique partial index on `users.google_sub`; `google_in_use` and `link_conflict` errors; a new Google user needs `email_verified === true` |
+| Google-only accounts | Synthetic phone `google:<sub>`, unusable PIN hash `!google:<random>`; unlink returns 409 until a real phone + PIN exists |
+| Sessions / logout | Normal session model unchanged; Google tokens are not stored; logout and revoke-others still work; the exchange endpoint's 401 is treated as a credential error on the client |
+| Disabled configuration | With empty `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, Google is disabled: the button is hidden and every Google endpoint fails cleanly; no fake login |
+| Audit | `login` (method google), `auth.google_link`, `auth.google_unlink` |
+
+### Demo environment isolation
+
+- Demo data lives in one business with `is_demo = 1` and fixed id `demo-biz`; every query is scoped by the session's `business_id`, so demo and real users cannot read each other's data (tested).
+- `POST /v1/demo/reset`: owner role + `businesses.is_demo = 1`; deletes only demo child rows (guarded by the demo business id and demo phone checks), keeps the demo user/sessions, never touches non-demo rows, never resets the SQLite file; writes `demo.reset` to the audit log.
+- `POST /v1/auth/demo` is rate limited (20 per 5 minutes).
+
+### Audit log, RBAC, backups
+
+- Audit log API is owner-only and read-only (no update/delete routes); history carries actor, business, action, entity, timestamp, detail (before/after, reasons), IP.
+- Sensitive operations are enforced by the backend role table (export, audit log, closing, void, expense void, product/ingredient writes, opname/waste, staff, settings, business); cashiers still can record sales, purchases, and expenses/create and list.
+- Backup/restore are operator shell scripts with validation, checksum, confirmation, pre-restore safety backup, and an append-only history log. There is no HTTP restore endpoint, so no user can restore another business's data. Restrict server shell access.
+
+### Session 6 checks
+
+| Check | Result |
+|---|---|
+| Google routes with disabled config return clean errors; button hidden | Pass (`googleAuth.test.js`, browser with real server config) |
+| State mismatch, replay, expired state, cancelled, unverified email, bad token, expired token rejected | Pass (`googleAuth.test.js`) |
+| RS256 signature, JWKS cache/rotation, issuer, audience, expiry verified with real keys | Pass (`googleAuth.test.js`) |
+| No auto-merge by email; link only from signed-in session; `google_in_use` / `link_conflict`; Google-only unlink 409 | Pass (`googleAuth.test.js`) |
+| Cross-business isolation for analytics, export workbook, Copilot, audit log, demo reset | Pass (`export.test.js`, `demo.test.js`, `maturity.test.js`) |
+| Cashier blocked from export, report, audit log, demo reset, void, opname, waste, settings | Pass (`maturity.test.js`, `export.test.js`) |
+| No secrets committed; `.env.example` has placeholders only | Reviewed diff |
+| Live Google OAuth round-trip | NOT TESTED — needs Google Cloud credentials |

@@ -2,10 +2,19 @@
 
 Planning and delivery documents for UMKM OS, a mobile-first business operating system for Indonesian culinary UMKM.
 
-**Status:** v0.2.1 (2026-12-17, session 5 audit). The project is split into `backend/` (API) and `frontend/` (SPA). The product blueprint (files 01–11) was written before the build and is kept unchanged as the original plan; see [DEVELOPMENT/IMPLEMENTATION_STATUS.md](DEVELOPMENT/IMPLEMENTATION_STATUS.md) and [DEVELOPMENT/FEATURE_AUDIT.md](DEVELOPMENT/FEATURE_AUDIT.md) for what is actually built, tested, and still missing.
+**Status:** v0.3.0 (2026-12-17, session 6: Excel export, demo environment, Google sign-in, audit/backup). The project is split into `backend/` (API) and `frontend/` (SPA). The product blueprint (files 01–11) was written before the build and is kept unchanged as the original plan; see [DEVELOPMENT/IMPLEMENTATION_STATUS.md](DEVELOPMENT/IMPLEMENTATION_STATUS.md) and [DEVELOPMENT/FEATURE_AUDIT.md](DEVELOPMENT/FEATURE_AUDIT.md) for what is actually built, tested, and still missing.
 **Repository:** `buatkrek/UMKM-OS` · **Working branch:** `development/umkm-os-build`
 
-## Session 5 audit and development docs (current, v0.2.1)
+## Session 6 feature docs (v0.3.0)
+
+| File | Topic |
+|---|---|
+| [FEATURES/ANALYTICS_EXCEL_EXPORT.md](FEATURES/ANALYTICS_EXCEL_EXPORT.md) | Analytics Excel export: UI, API, workbook sheets, formatting, financial rules, tests |
+| [FEATURES/DEMO_ENVIRONMENT.md](FEATURES/DEMO_ENVIRONMENT.md) | Demo business "Kedai Rasa Nusantara": access, data coverage, integrity, seeding, reset, Copilot examples |
+| [FEATURES/GOOGLE_SIGN_IN.md](FEATURES/GOOGLE_SIGN_IN.md) | Google Sign-In / Sign-Up architecture, Google Cloud setup, env variables, linking cases, error codes, verification status |
+| [FEATURES/AUDIT_LOG_AND_BACKUP.md](FEATURES/AUDIT_LOG_AND_BACKUP.md) | Audit log, RBAC matrix, backup/restore scripts, notification evaluation, onboarding checklist |
+
+## Session 5 audit and development docs (v0.2.1)
 
 | File | Topic |
 |---|---|

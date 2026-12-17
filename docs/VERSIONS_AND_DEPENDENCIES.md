@@ -66,6 +66,10 @@ The blueprint targets Flutter, Dart, Android SDK, JDK, Gradle, Kotlin. No versio
 | `node:fs`, `node:path`, `node:url` | Config paths, static files, seed, migrate, frontend dev server | yes |
 | Browser `fetch`, `localStorage`, `Intl`, `matchMedia` | API calls, session/preferences cache, formatting, system theme | browser built-in |
 
+## Version 0.3.0 note (session 6, 2026-12-17)
+
+No dependencies were added or upgraded. Application version is `0.3.0` in `backend/package.json` and `frontend/package.json`. New built-ins used: `node:zlib` (`deflateRawSync` + `crc32` implemented in `backend/src/lib/xlsx.js` for the XLSX writer) and `node:sqlite` `DatabaseSync` in `scripts/db-check.mjs`. Node v24.22.1 / npm 11.19.1 / SQLite 3.53.4 as before. New optional environment variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `APP_ORIGIN`; backup scripts read `DB_PATH` and `BACKUP_DIR`.
+
 ## Updating safely
 
 1. Read the Node release notes for `node:sqlite` changes (still an experimental built-in module).

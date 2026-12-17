@@ -15,10 +15,13 @@ export async function renderHome() {
   loadingView();
   try {
     const isOwner = S.me.role === "owner";
-    const [dash, ins] = await Promise.all([
+    const [dash, ins, onboarding] = await Promise.all([
       api("GET", "/v1/dashboard"),
       isOwner ? api("GET", "/v1/insights").catch(() => ({ cards: [] })) : Promise.resolve({ cards: [] }),
+      isOwner ? api("GET", "/v1/onboarding").catch(() => null) : Promise.resolve(null),
     ]);
+    S.onboarding = onboarding;
+    const ob = onboarding && !onboarding.all_done && !onboarding.is_demo ? onboarding : null;
     const tSum = dash.today;
     const y = dash.yesterday || {};
     // The hero already shows today's profit, so the "Perlu perhatian" list skips that duplicate card.
@@ -39,6 +42,15 @@ export async function renderHome() {
     const expiring = dash.expiring_soon || [];
     view().innerHTML = `
       ${pageHead(t("home.title"), t("home.sub", { date: fmtDate(dash.business_date) }))}
+      ${ob ? `<div class="card onboarding-card">
+        <div class="card-head"><h3>${icon("checkCircle")} ${esc(t("onboarding.title"))}</h3><span class="badge blue">${esc(t("onboarding.progress", { done: ob.completed_count, total: ob.total }))}</span></div>
+        <p class="field-hint" style="margin-bottom:10px">${icon("info")}<span>${esc(t("onboarding.sub"))}</span></p>
+        <div class="checklist">
+          ${ob.steps.map((s) => s.done
+            ? `<div class="check-row done"><span class="check-dot">${icon("check")}</span><span class="check-label">${esc(t(`onboarding.step.${s.key}`))}</span><span class="badge ok">${esc(t("onboarding.doneBadge"))}</span></div>`
+            : `<button type="button" class="check-row todo" data-ob-step="${esc(s.key)}"><span class="check-dot"></span><span class="check-label">${esc(t(`onboarding.step.${s.key}`))}</span>${icon("chevronRight")}</button>`).join("")}
+        </div>
+      </div>` : ""}
       <div class="dash-grid">
       <div class="dash-main">
       <div class="card hero">
@@ -105,6 +117,14 @@ export async function renderHome() {
     on("qExpense", "click", () => { S.catatTab = "keluar"; go("catat"); });
     on("qClose", "click", () => go("usaha"));
     on("goLaporan", "click", () => go("laporan"));
+    each("[data-ob-step]", "click", (e, el) => {
+      const step = el.dataset.obStep;
+      if (step === "business") { S.settingsSection = "business"; go("settings"); }
+      else if (step === "product" || step === "recipe") { S.produkTab = "produk"; go("produk"); }
+      else if (step === "ingredient" || step === "stock") { S.produkTab = "bahan"; go("produk"); }
+      else if (step === "sale") { S.catatTab = "jual"; go("catat"); }
+      else { S.laporanTab = "summary"; go("laporan"); }
+    });
     each("[data-void]", "click", async (e, el) => {
       const reason = window.prompt(t("home.voidPrompt"));
       if (!reason) return;

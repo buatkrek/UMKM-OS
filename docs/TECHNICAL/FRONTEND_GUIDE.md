@@ -57,3 +57,23 @@ node --check src/main.js         # syntax check modules after edits
 ```
 
 Browser checks are scripted with Playwright against the running app (not stored in the repository): login, every page, settings flows, theme/language persistence, new features, responsive overflow checks, and screenshot capture into `docs/screenshots/audit/`.
+
+## Session 6 additions (v0.3.0)
+
+| Area | Module(s) | Behaviour |
+|---|---|---|
+| Auth options | `pages/auth.js`, `state.js` (`S.authConfig`) | On the sign-in screen `GET /v1/auth/config` is fetched once; when `google_enabled`, a Google `<a href="/v1/auth/google/start">` button with the official G mark appears under an "atau / or" divider; when `demo_enabled`, a **Coba Demo / Try Demo** button (`POST /v1/auth/demo`) appears. Both are hidden when the server reports false — no fake buttons |
+| Google return | `main.js` (`handleGoogleReturn`) | Reads `?google=ok&code=…` (exchange the one-time code via `POST /v1/auth/google/exchange`, store session, load `/v1/auth/me`, go home/onboarding), `?google=linked` (toast + Settings → Keamanan), `?google_error=<code>` (translated `google.error.*` toast; keeps an existing session). Always cleans the query string with `history.replaceState` |
+| API helper | `services/api.js` | `/v1/auth/google/exchange` is in the credential-check set so a 401 shows the server message instead of forcing a session-expired logout |
+| DEMO badge | `index.html` (`#demoBadge`), `shell.js` | `.badge.demo` in the top bar is visible only when `S.me.business.is_demo`; toggled in `paintChrome()` |
+| Excel export | `pages/analytics.js` (`exportCard`, `exportExcel`) | Card above the period summary shows the active range/comparison and an owner-only **Export Excel** button. `readFilters()` + `validateFilters()` run first; `fetch('/v1/analytics/export.xlsx?' + computeQuery())` with the Bearer token; blob download; filename from `Content-Disposition`; toast with the filename or the server error; button disabled while preparing |
+| Demo reset | `pages/usaha.js` (`demoCard`) | Visible only when owner and `S.me.business.is_demo`. Confirmation via `window.confirm`; `POST /v1/demo/reset`; clears cached report/analytics/dead-stock/insights/copilot/simulator/product lists, then reloads Usaha; toast shows the rebuilt transaction count |
+| Audit log | `pages/usaha.js` (`auditCard`) | Owner-only card loaded with `GET /v1/audit-logs?limit=20[&action=]` alongside closings; filter select (distinct actions), rows with translated `audit.a.<action_key>` label (falls back to the raw action), date/time, actor, detail summary; "Muat lebih banyak" uses the `before` cursor and appends rows |
+| Onboarding | `pages/home.js` | Owners fetch `GET /v1/onboarding`; the **Langkah awal** card shows done/todo steps and CTA buttons that set the right tab and navigate (settings business, produk produk/bahan, catat jual, laporan). Hidden for demo businesses and when `all_done`. `POST /v1/onboarding/event {event:"report_viewed"}` fires (fire-and-forget) from `enterLaporan` and `enterAnalytics` |
+| Copilot chips | `pages/laporan.js` | Four additional chips: 2024 vs 2025 revenue, best profit month, declining products, ingredient cost increases (keys `copilot.q*` / `copilot.chip*`) |
+| Google card | `pages/settings.js` (`googleCard`) | `GET /v1/auth/google/status` loaded with the settings bundle; link button calls `POST /v1/auth/google/link/start` and navigates to the returned URL; unlink confirms then posts and refreshes status + `loadMe` |
+| State | `state.js` | Added `authConfig`, `flashGoogle`, `googleStatus`, `onboarding`, `auditLogs`, `auditActions`, `auditHasMore`, `auditNextBefore`, `auditFilter`; session data cleared in `resetSessionState` |
+| Styles | `styles.css` | End-of-file section "Session 6": `.badge.demo`, `.auth-alt`, `.auth-divider`, `.btn.google` (+ dark theme), `.export-card/.export-row`, `.onboarding-card/.checklist/.check-row` with focus-visible outlines |
+| i18n | `i18n/id.js`, `i18n/en.js` | New keys for auth/Google, demo, export, onboarding, audit actions, Copilot chips; parity test still passes (4/4) |
+
+All new strings exist in both dictionaries. Test after frontend edits: `cd frontend && npm test` and `node --check` on changed modules.

@@ -42,7 +42,7 @@ umkm-os/
 │   ├── screenshots/                app screenshots; audit/before and audit/after
 │   ├── archive/                    superseded v0.1 files (kept for history)
 │   └── *.md                        root delivery guides (README, GETTING_STARTED, API_DOCUMENTATION, ...)
-├── scripts/                        dev.sh, test.sh, backup.sh, make-icons.py
+├── scripts/                        dev.sh, test.sh, backup.sh, restore.sh, db-check.mjs, make-icons.py
 ├── tests/                          root-level smoke script (kept)
 ├── CHANGELOG.md, CONTRIBUTING.md, LICENSE, README.md, .env.example
 ```

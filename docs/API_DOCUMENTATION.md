@@ -31,6 +31,11 @@ Error messages from the API are written in Indonesian. The codes are stable.
 | GET | `/v1/health` | `{ ok, service, time }` |
 | POST | `/v1/auth/register` | `{ name, phone, pin }`; rate limited |
 | POST | `/v1/auth/login` | `{ phone, pin }` → `{ token, expires_at, user, ... }`; rate limited |
+| GET | `/v1/auth/config` | `{ google_enabled, demo_enabled }` (new in v0.3) |
+| GET | `/v1/auth/google/start` | Google OAuth start; 302 to Google or `?google_error=not_configured`; rate limited (new in v0.3) |
+| GET | `/v1/auth/google/callback` | Google OAuth callback; state + cookie check, server-side code exchange, ID token verification; 302 to `/?google=ok&code=…`, `/?google=linked`, or `/?google_error=<code>` (new in v0.3) |
+| POST | `/v1/auth/google/exchange` | `{ code }` (one-time, 2 min) → `{ token, expires_at, user, business_id, role }`; rate limited (new in v0.3) |
+| POST | `/v1/auth/demo` | Signs in to the isolated demo business owner; 404 when no demo exists; rate limited (new in v0.3) |
 
 ## Authentication and sessions
 
@@ -180,6 +185,34 @@ curl -s -X POST $B/copilot -H "Authorization: Bearer $TOKEN" -H 'Content-Type: a
 curl -s -X POST $B/simulator -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"period_days":30,"price_change_pct":10}'
 ```
+
+## Session 6 endpoints (v0.3)
+
+| Method | Path | Role | Notes |
+|---|---|---|---|
+| GET | `/v1/analytics/export.xlsx` | owner | Same query as `/v1/analytics/report` (`period`, `date`, `from`, `to`, `compare`, `from_b`, `to_b`). Returns an `.xlsx` attachment `UMKM-OS-Analytics-<from>-to-<to>[-vs-<b.from>-to-<b.to>].xlsx`. 400 for invalid ranges; 403 for cashiers. Sheets and rules: `docs/FEATURES/ANALYTICS_EXCEL_EXPORT.md` |
+| GET | `/v1/auth/google/link/start` | any session | Returns `{ url }` and sets the OAuth state cookie; 400 when Google is not configured |
+| GET | `/v1/auth/google/status` | any session | `{ enabled, linked, google_email, can_unlink }` |
+| POST | `/v1/auth/google/unlink` | any session | `{ ok: true }`; 409 for Google-only accounts without PIN |
+| POST | `/v1/demo/reset` | owner of the demo business | Rebuilds only the demo dataset; `{ ok, business_name, from, to, counts }`; 403 for real businesses and cashiers |
+| GET | `/v1/audit-logs` | owner | Query `limit` (1–200, default 50), `action`, `before` (ISO cursor). `{ logs: [{ id, action, entity_type, entity_id, detail, ip, created_at, actor }], has_more, next_before, actions }`. Read-only |
+| GET | `/v1/onboarding` | any session | `{ steps: [{ key, done, count }], completed_count, total, all_done, is_demo, role }` |
+| POST | `/v1/onboarding/event` | any session | `{ event: "report_viewed" }` → `{ ok: true }` |
+
+`/v1/auth/me` and user objects now include `google_linked`, `google_email`; `business` includes `is_demo`. `GET /v1/auth/me` also returns `today` for the business timezone as before.
+
+### Examples
+
+```bash
+B=http://localhost:3000
+TOKEN=$(curl -s -X POST $B/v1/auth/demo | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).token))')
+curl -s "$B/v1/analytics/export.xlsx?period=year&date=2025-06-15&compare=year_ago" -H "Authorization: Bearer $TOKEN" -o UMKM-OS-Analytics-2025.xlsx
+curl -s "$B/v1/audit-logs?limit=20&action=demo.reset" -H "Authorization: Bearer $TOKEN"
+curl -s -X POST $B/v1/copilot -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"question":"Which product generated the highest profit in 2025?","lang":"en"}'
+```
+
+Copilot intents added in v0.3: two-year comparison, year-to-date vs last year, best net-profit month, ingredient cost increases, declining products, recommendations; answers include `facts` with the computed figures and stated date ranges. Existing intents and `lang` are unchanged.
 
 ## Response notes
 

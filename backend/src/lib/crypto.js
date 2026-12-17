@@ -32,3 +32,11 @@ export function newToken() {
 export function hashToken(token) {
   return createHash("sha256").update(String(token)).digest("hex");
 }
+
+// Constant-time comparison for two hex strings (used for OAuth state checks).
+export function timingSafeEqualHex(a, b) {
+  const ba = Buffer.from(String(a), "utf8");
+  const bb = Buffer.from(String(b), "utf8");
+  if (ba.length !== bb.length) return false;
+  return timingSafeEqual(ba, bb);
+}

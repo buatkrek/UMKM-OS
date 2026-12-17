@@ -2,6 +2,41 @@
 
 All notable changes to UMKM OS. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.3.0] — 2026-12-17 (session 6: Excel export, Google auth, demo environment, audit/RBAC/backup)
+
+### Added
+
+- **Analytics Excel export (owner only):** `GET /v1/analytics/export.xlsx` with the same filters as the Analytics screen (day, week, month, quarter, year, custom up to 366 days, previous / year-ago / custom comparison). Download card and **Export Excel** button on the Analytics page. Zero-dependency OOXML writer `backend/src/lib/xlsx.js`; workbook builder `backend/src/services/analyticsExport.js`. Sheets: Executive Summary, Daily Breakdown, Transactions, Sales Items, Expenses, Product Performance, Period Comparison — empty sheets are omitted; Period Comparison always shows "n/a" with a note when there is no comparison. IDR/date/percent formats, bold totals, frozen headers, autofilters, column widths, reporting period and export timestamp. Same backend calculations and historical HPP snapshots as the Analytics report. Filename `UMKM-OS-Analytics-<from>-to-<to>[-vs-<b.from>-to-<b.to>].xlsx`. Docs: `docs/FEATURES/ANALYTICS_EXCEL_EXPORT.md`.
+- **Demo environment — Kedai Rasa Nusantara:** isolated business (`businesses.is_demo = 1`) with deterministic 2024-01-01 → 2026-12-17 data (seed 20241217): 8 products, 16 ingredients, 7 recipes, 9 categories, 16,300 transactions (8 voided), 27,063 line items, 1,296 purchases, 19,376 movements, 530 expenses, 1,081 daily closings, 97 waste, 452 opname, 402 audit rows. Growth story 166.5M → 217.7M → 256.9M revenue, weekend and Ramadan/seasonal patterns, rising ingredient costs, declining products, cash differences, no negative stock, historical HPP snapshots. `POST /v1/auth/demo` and **Coba Demo / Try Demo** on the login screen; **DEMO** badge in the top bar; **Usaha → Reset data demo** (`POST /v1/demo/reset`, demo owner only) reproduces identical counts and never touches real rows. CLI `npm run seed:demo` / `npm run demo:reset`, kept separate from migrations and `seed.js`. Docs: `docs/FEATURES/DEMO_ENVIRONMENT.md`.
+- **Google Sign-In / Sign-Up (OAuth 2.0 Authorization Code + OpenID Connect):** backend `backend/src/services/googleAuth.js` + `backend/src/modules/googleAuthRoutes.js`; endpoints `/v1/auth/config`, `/v1/auth/google/start`, `/v1/auth/google/callback`, `/v1/auth/google/exchange`, `/v1/auth/google/link/start`, `/v1/auth/google/status`, `/v1/auth/google/unlink`. One-time hashed state with HttpOnly SameSite=Lax cookie, server-side code exchange, ID token verification (RS256 signature, JWKS cache with key rotation, issuer, audience, expiry, `email_verified`), one-time exchange code instead of a token in the URL, no automatic account merge by email, secure linking from Settings → Keamanan, Google-only accounts cannot unlink. **Continue with Google** on login and registration, hidden when credentials are absent. Env placeholders in `.env.example` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `APP_ORIGIN`). Docs: `docs/FEATURES/GOOGLE_SIGN_IN.md`. Requires Google Cloud credentials to go live.
+- **Audit log viewer and API:** `GET /v1/audit-logs` (owner only, `limit`, `action`, `before` cursor). Usaha → **Riwayat aktivitas** card with filter and "load more". No update or delete endpoint. Docs: `docs/FEATURES/AUDIT_LOG_AND_BACKUP.md`.
+- **Onboarding checklist:** `GET /v1/onboarding`, `POST /v1/onboarding/event`; Home shows **Langkah awal** (7 steps) for owners when incomplete and not demo; report view recorded on first Laporan/Analytics open; `onboarding_events` table.
+- **Backup and restore:** `scripts/backup.sh` (validated archive, checksum, `history.log`, never overwrites), `scripts/restore.sh` (validation, checksum, confirmation, pre-restore safety backup, atomic replace), `scripts/db-check.mjs` (SQLite integrity + schema check). Operator shell only; no restore API.
+- **Migration v3** (`google_auth_demo_environment`, additive): `users.google_sub/google_email/google_linked_at` + unique partial index, `businesses.is_demo`, tables `oauth_states`, `oauth_codes`, `onboarding_events`, indexes `idx_audit_business_action`, `idx_audit_business_created`, `idx_transactions_void_of`, `idx_movements_business_date`.
+- **Copilot historical intents** (existing Copilot kept, not rebuilt): two-year comparison, year-to-date vs same period last year, best net-profit month, ingredient cost increases from purchases, declining products (period over period), recommendations (clearly labelled as suggestions), named-year periods for existing product/expense/profit intents; answers state their date ranges and limits; unknown questions say so. Suggested question chips added to Laporan.
+- Frontend helpers: `S.authConfig`, Google return handling in `main.js` (exchange, linked, translated error toasts, URL cleanup), Google account card in Settings → Keamanan, demo reset card, audit card, onboarding checklist, export card; new `id`/`en` keys and CSS.
+
+### Fixed
+
+- `api()` now treats `401` from `/v1/auth/google/exchange` as a credential error (no false "session expired" logout path).
+- Demo reset no longer fails on foreign keys to `businesses` (sessions reference the business row): reset deletes only demo child rows and updates the business row in place, keeping the demo user and sessions valid.
+
+### Changed
+
+- Backend and frontend package versions set to `0.3.0`; backend scripts `seed:demo`, `demo:reset` added; `.env.example` documents Google and backup variables.
+- Notifications: evaluated; no separate notification center in this version (Home Guardian cards, stock check, Dead Stock list, and Copilot cover the same signals — see `docs/FEATURES/AUDIT_LOG_AND_BACKUP.md` §D).
+
+### Tests
+
+- Backend: **57 tests, 57 pass** (`cd backend && npm test`): original 36 + `export.test.js` (5) + `demo.test.js` (6) + `googleAuth.test.js` (8) + `maturity.test.js` (3) + existing analytics additions (total 57).
+- Frontend: **4 tests, 4 pass** (`cd frontend && npm test`).
+- Browser (Playwright) on the running dev server with the seeded demo: Try Demo, DEMO badge, onboarding checklist completion, audit card + filter, demo reset, Analytics export download (validated zip/XML and figures equal to the UI), English/Indonesian Copilot answers, error redirects, three viewport sizes — no page errors, no horizontal overflow. Google live login not tested (no credentials).
+
+### Not included / needs external configuration
+
+- Real Google OAuth round-trip needs Google Cloud credentials and registered redirect URIs.
+- No CRM modules (customers, suppliers, receivables), no per-business restore, no notification inbox, no Excel import, no LLM.
+
 ## [0.2.1] — 2026-12-17 (session 5: audit, fixes, UI refresh)
 
 ### Fixed

@@ -1,5 +1,6 @@
-// Login and registration (phone + PIN), with a quick language/theme toggle before login.
-import { S, $, view } from "../state.js";
+// Login and registration (phone + PIN), optional Google sign-in, and Try Demo,
+// with a quick language/theme toggle before login.
+import { S, $, view, resetSessionState } from "../state.js";
 import { t, getLanguage } from "../i18n/index.js";
 import { icon } from "../components/icons.js";
 import { esc, on, toast } from "../components/ui.js";
@@ -9,6 +10,29 @@ import { applyPreferences, getPreferences, resolvedTheme } from "../services/pre
 import { showChrome } from "../shell.js";
 import { go } from "../navigation.js";
 
+// Official Google "G" mark colours (https://developers.google.com/identity/branding-guidelines).
+const GOOGLE_G = `<svg class="google-mark" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.1C12.5 13.4 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-3.9-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+
+let configLoading = false;
+
+// Loads the public auth options once. When the config arrives, the auth screen is re-rendered
+// so Google / Try Demo buttons appear only if the server actually supports them.
+function loadAuthConfig() {
+  if (S.authConfig || configLoading) return;
+  configLoading = true;
+  api("GET", "/v1/auth/config")
+    .then((cfg) => {
+      S.authConfig = { google_enabled: Boolean(cfg && cfg.google_enabled), demo_enabled: Boolean(cfg && cfg.demo_enabled) };
+      if (!S.token && $("authForm")) renderAuth();
+    })
+    .catch(() => {
+      S.authConfig = { google_enabled: false, demo_enabled: false };
+    })
+    .finally(() => {
+      configLoading = false;
+    });
+}
+
 export function renderAuth() {
   showChrome(false);
   document.title = t("app.name");
@@ -16,6 +40,22 @@ export function renderAuth() {
   const langTarget = getLanguage() === "id" ? "en" : "id";
   const targetLangLabel = t(langTarget === "en" ? "language.en" : "language.id");
   const resolved = resolvedTheme();
+  const cfg = S.authConfig || { google_enabled: false, demo_enabled: false };
+  loadAuthConfig();
+  const altParts = [];
+  if (cfg.google_enabled) {
+    altParts.push(`<a class="btn google block lg" id="googleBtn" href="/v1/auth/google/start">${GOOGLE_G}<span>${esc(t("auth.google"))}</span></a>`);
+  }
+  if (cfg.demo_enabled) {
+    altParts.push(`<button class="btn soft block lg" id="demoBtn" type="button">${icon("store")}<span>${esc(t("auth.tryDemo"))}</span></button>`);
+  }
+  const alt = altParts.length
+    ? `<div class="auth-alt">
+        <div class="auth-divider"><span>${esc(t("auth.or"))}</span></div>
+        ${altParts.join("")}
+        ${cfg.demo_enabled ? `<p class="field-hint" style="margin-top:10px">${icon("info")}<span>${esc(t("auth.demoHint"))}</span></p>` : ""}
+      </div>`
+    : "";
   view().className = "view narrow";
   view().innerHTML = `
     <section class="auth-screen">
@@ -45,6 +85,7 @@ export function renderAuth() {
           </label>
           <button class="btn primary block lg" type="submit">${esc(isReg ? t("auth.registerBtn") : t("auth.loginBtn"))}</button>
         </form>
+        ${alt}
       </div>
       <p class="auth-note">${icon("shield")}<span>${esc(t("auth.note"))}</span></p>
     </section>`;
@@ -75,6 +116,21 @@ export function renderAuth() {
     } catch (err) {
       toast(err.message);
       if (btn) { btn.disabled = false; btn.textContent = label; }
+    }
+  });
+  on("demoBtn", "click", async () => {
+    const btn = $("demoBtn");
+    try {
+      if (btn) btn.disabled = true;
+      const res = await api("POST", "/v1/auth/demo");
+      resetSessionState();
+      setSession(res.token);
+      await loadMe();
+      toast(t("auth.demoWelcome"));
+      go(S.me.business ? "home" : "onboarding");
+    } catch (err) {
+      toast(err.message);
+      if (btn) btn.disabled = false;
     }
   });
 }

@@ -121,6 +121,66 @@ export function topProducts(db, businessId, from, to, limit = 10) {
     }));
 }
 
+// ---------- Detailed export queries (same status/business-date rules as the analytics aggregates) ----------
+export function exportTransactions(db, businessId, from, to) {
+  return db
+    .prepare(
+      `SELECT t.id, t.business_date, t.receipt_no, t.payment_method, t.status, t.is_paid,
+              t.subtotal, t.discount_total, t.total, t.amount_paid, t.change, t.note, u.name AS cashier
+       FROM transactions t LEFT JOIN users u ON u.id = t.created_by
+       WHERE t.business_id = ? AND t.business_date BETWEEN ? AND ? AND t.status = 'completed'
+       ORDER BY t.business_date, t.receipt_no`
+    )
+    .all(businessId, from, to);
+}
+
+export function exportSaleItems(db, businessId, from, to) {
+  return db
+    .prepare(
+      `SELECT t.business_date, t.receipt_no, ti.name_snapshot AS product, ti.qty,
+              ti.unit_price_snapshot, ti.hpp_snapshot, ti.line_total,
+              ROUND(ti.hpp_snapshot * ti.qty) AS cogs
+       FROM transaction_items ti JOIN transactions t ON t.id = ti.transaction_id
+       WHERE t.business_id = ? AND t.business_date BETWEEN ? AND ? AND t.status = 'completed'
+       ORDER BY t.business_date, t.receipt_no, ti.rowid`
+    )
+    .all(businessId, from, to);
+}
+
+export function exportExpenses(db, businessId, from, to) {
+  return db
+    .prepare(
+      `SELECT e.business_date, COALESCE(c.name, 'Uncategorized') AS category, e.note, e.amount, e.paid_from, e.status
+       FROM expenses e LEFT JOIN categories c ON c.id = e.category_id
+       WHERE e.business_id = ? AND e.business_date BETWEEN ? AND ? AND e.status = 'recorded'
+       ORDER BY e.business_date, e.created_at`
+    )
+    .all(businessId, from, to);
+}
+
+// Every product with sales in the period (no LIMIT), ordered by gross profit.
+export function productPerformance(db, businessId, from, to) {
+  return db
+    .prepare(
+      `SELECT ti.product_id, MAX(ti.name_snapshot) AS name, SUM(ti.qty) AS qty_sold,
+              SUM(ti.line_total) AS revenue, SUM(ROUND(ti.hpp_snapshot * ti.qty)) AS cogs,
+              SUM(ti.line_total - ROUND(ti.hpp_snapshot * ti.qty)) AS gross_profit
+       FROM transaction_items ti JOIN transactions t ON t.id = ti.transaction_id
+       WHERE t.business_id = ? AND t.business_date BETWEEN ? AND ? AND t.status = 'completed'
+       GROUP BY ti.product_id
+       ORDER BY gross_profit DESC, name COLLATE NOCASE`
+    )
+    .all(businessId, from, to)
+    .map((r) => ({
+      product_id: r.product_id,
+      name: r.name,
+      qty_sold: Number(r.qty_sold),
+      revenue: Number(r.revenue),
+      cogs: Number(r.cogs),
+      gross_profit: Number(r.gross_profit),
+    }));
+}
+
 export function expensesByCategory(db, businessId, from, to) {
   return db
     .prepare(

@@ -1,7 +1,8 @@
 // Frontend entry: bootstrap, routing, and preference syncing.
 import { S, $, view, resetSessionState } from "./state.js";
 import { t, getLanguage } from "./i18n/index.js";
-import { api, clearSession, onUnauthorized } from "./services/api.js";
+import { api, clearSession, onUnauthorized, setSession } from "./services/api.js";
+import { toast } from "./components/ui.js";
 import { loadMe } from "./services/session.js";
 import { initPreferences, onPreferencesChange, getPreferences } from "./services/preferences.js";
 import { applyStaticText, showChrome, setActiveNav, toggleMenu, closeMenu, renderProfileMenu, refreshChrome } from "./shell.js";
@@ -64,6 +65,52 @@ async function logout() {
   renderAuth();
 }
 
+// Handles the redirect back from Google (/v1/auth/google/callback):
+//   ?google=ok&code=...  -> exchange the one-time code for a session (login / sign-up)
+//   ?google=linked       -> linking finished (handled after the session is loaded)
+//   ?google_error=<code> -> show a translated error, keep the current session if any
+// The query parameters are removed from the address bar right away.
+async function handleGoogleReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const g = params.get("google");
+  const err = params.get("google_error");
+  const code = params.get("code");
+  if (!g && !err) return false;
+  params.delete("google");
+  params.delete("code");
+  params.delete("google_error");
+  const qs = params.toString();
+  try {
+    window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash);
+  } catch { /* history may be unavailable */ }
+  if (g === "ok" && code) {
+    try {
+      const res = await api("POST", "/v1/auth/google/exchange", { code });
+      setSession(res.token);
+      await loadMe();
+      ready = true;
+      S.analytics.date = S.me.today;
+      go(S.me.business ? "home" : "onboarding");
+    } catch (e) {
+      clearSession();
+      resetSessionState();
+      ready = true;
+      renderAuth();
+      toast(e.message || t("google.error.server_error"));
+    }
+    return true;
+  }
+  if (g === "linked") S.flashGoogle = "linked";
+  else if (err) S.flashGoogle = err;
+  return false;
+}
+
+function googleErrorMessage(code) {
+  const key = `google.error.${code}`;
+  const msg = t(key);
+  return msg === key ? t("google.error.generic") : msg;
+}
+
 async function start() {
   initPreferences();
   setNavigator({ go, logout });
@@ -95,6 +142,9 @@ async function start() {
   });
 
   applyStaticText();
+  if (await handleGoogleReturn()) return;
+  const googleFlash = S.flashGoogle;
+  S.flashGoogle = null;
   if (S.token) {
     try {
       await loadMe();
@@ -106,6 +156,12 @@ async function start() {
       S.analytics.date = S.me.today;
       S.analytics.period = getPreferences().default_period || "month";
       ready = true;
+      if (googleFlash === "linked") {
+        S.settingsSection = "security";
+        toast(t("google.linkedToast"));
+        return go("settings");
+      }
+      if (googleFlash) toast(googleErrorMessage(googleFlash));
       return go("home");
     } catch {
       clearSession();
@@ -113,6 +169,7 @@ async function start() {
   }
   ready = true;
   renderAuth();
+  if (googleFlash) toast(googleErrorMessage(googleFlash));
 }
 
 start();

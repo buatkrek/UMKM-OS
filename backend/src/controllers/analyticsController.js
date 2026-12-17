@@ -4,6 +4,7 @@ import { dateStr } from "../lib/validate.js";
 import { getBusiness } from "../services.js";
 import { requireBusiness } from "../modules/auth.js";
 import { buildAnalyticsReport, metricsFor, parseAnalyticsQuery } from "../services/analyticsService.js";
+import { buildAnalyticsWorkbook } from "../services/analyticsExport.js";
 
 export function registerAnalyticsRoutes(router) {
   // Full financial analytics report with period selection and comparison.
@@ -17,6 +18,28 @@ export function registerAnalyticsRoutes(router) {
       const business = getBusiness(db, businessId);
       const input = parseAnalyticsQuery(query);
       return { body: buildAnalyticsReport(db, businessId, business, input) };
+    },
+    { roles: ["owner"] }
+  );
+
+  // Excel (.xlsx) export of the Analytics report using the exact same filters as the screen.
+  // Query: identical to /v1/analytics/report. Owner only. All figures come from the backend.
+  router.add(
+    "GET",
+    "/v1/analytics/export.xlsx",
+    ({ db, query, session }) => {
+      const businessId = requireBusiness(session);
+      const business = getBusiness(db, businessId);
+      const input = parseAnalyticsQuery(query);
+      const { buffer, filename } = buildAnalyticsWorkbook(db, businessId, business, input);
+      return {
+        __buffer: buffer,
+        status: 200,
+        headers: {
+          "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition": `attachment; filename="${filename}"`,
+        },
+      };
     },
     { roles: ["owner"] }
   );

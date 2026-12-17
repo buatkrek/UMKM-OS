@@ -83,3 +83,15 @@ Migration v2 adds `users.email`, `users.avatar`, `users.updated_at`, `businesses
 ## Known limits
 
 Email is not verified; no PIN reset by email/SMS; avatar presets only; IDR only; API error text is Indonesian; sign-in screen theme/language come from the local cache until login.
+
+## Google account (v0.3.0)
+
+Settings → **Keamanan** shows an **Akun Google / Google account** card. The card is hidden when Google sign-in is not configured on the server and the account has no linked Google identity.
+
+- **Hubungkan Google / Connect Google** (when Google is configured and the account is not linked): calls `POST /v1/auth/google/link/start`, navigates to Google, and returns to the app with `?google=linked`. The signed-in account and its business stay the same; only `google_sub`, `google_email`, and `google_linked_at` are added. The Google email is copied to the profile email only when the profile email is empty and not already used.
+- **Lepas Google / Unlink Google** (linked accounts with a usable phone + PIN): confirmation dialog, then `POST /v1/auth/google/unlink`; toast and card refresh. Audit `auth.google_unlink`.
+- Accounts created with Google only (no phone/PIN) show the linked email and an explanation instead of the unlink button; `POST /v1/auth/google/unlink` returns 409 for them.
+- Errors from the link flow appear as translated toasts (`google.error.*`): `google_in_use` (Google account already linked to another UMKM OS account), `link_conflict` (this account already has a different Google account), `cancelled`, `state`, `token_exchange`, `server_error`.
+- The login screen shows **Lanjutkan dengan Google / Continue with Google** only when the server reports `google_enabled: true`. See `docs/FEATURES/GOOGLE_SIGN_IN.md` for the Google Cloud setup and the full flow.
+
+This is a separate section from the existing profile/settings APIs; no existing settings keys changed.

@@ -56,9 +56,25 @@ This file tracks status per feature. For the detailed per-button audit (classes 
 | LLM Copilot, OCR, voice, OTP/email verification, billing, multi-outlet UI, offline sync, Flutter app | NOT STARTED | Providers/architecture not chosen; Flutter SDK absent |
 | HTTPS production deployment, CI, monitoring, automated backup scheduling | NOT STARTED | Deployment phase |
 
+## Session 6 status (v0.3.0)
+
+| Feature | Status | Where | Tests | Notes |
+|---|---|---|---|---|
+| Analytics Excel export (`.xlsx`, 7 sheets, filters + comparison) | IMPLEMENTED + TESTED | `lib/xlsx.js`, `services/analyticsExport.js`, `controllers/analyticsController.js`, `pages/analytics.js` | `export.test.js` (5), `demo.test.js` | Owner only; backend calculations; historical HPP; browser download verified |
+| Demo environment (Kedai Rasa Nusantara, 2024-01-01 → 2026-12-17) | IMPLEMENTED + TESTED | `services/demoSeed.js`, `seedDemo.js`, `modules/googleAuthRoutes.js`, migration v3 | `demo.test.js` (6) | Deterministic; isolated; reset keeps sessions; CLI `seed:demo` / `demo:reset` |
+| Google Sign-In / Sign-Up + account linking | IMPLEMENTED; LIVE LOGIN NEEDS CREDENTIALS | `services/googleAuth.js`, `modules/googleAuthRoutes.js`, `pages/auth.js`, `pages/settings.js`, `main.js` | `googleAuth.test.js` (8) | Fake client flow + real RS256/JWKS verification; hidden when not configured; no auto-merge |
+| Copilot historical analysis with demo data | IMPLEMENTED + TESTED | `modules/insights.js` | `demo.test.js`, `api.test.js`, browser | Existing intents kept; recommendations labelled; limits stated |
+| Audit log viewer + API | IMPLEMENTED + TESTED | `modules/audit.js`, `pages/usaha.js` | `maturity.test.js` (3) | Owner only; append-only; cursor pagination; filter |
+| RBAC enforcement | IMPLEMENTED + TESTED | module `roles` options, `requireBusiness` | `maturity.test.js`, `operations.test.js`, `export.test.js` | Cashier matrix verified on the backend |
+| Onboarding checklist | IMPLEMENTED + TESTED | `modules/audit.js`, `pages/home.js`, `pages/laporan.js`, `pages/analytics.js` | `maturity.test.js`, browser | 7 steps; hidden for demo and when complete; not blocking |
+| Backup / restore scripts | IMPLEMENTED + TESTED (manual script test) | `scripts/backup.sh`, `scripts/restore.sh`, `scripts/db-check.mjs` | Script test with temp DB copy | Operator shell only; validation, checksum, confirmation, safety backup, history |
+| Notification center | EVALUATED — NOT BUILT | — | — | Existing Home Guardian/stock cards, Dead Stock, Copilot cover signals; documented |
+| Migration v3 | APPLIED TO DEV DB | `migrations.js` | `hpp.test.js` + `demo.test.js` | Additive only; dev DB schema version 3 |
+
 ## Next steps
 
 1. Capture the PR on GitHub from `development/umkm-os-build` to the default branch (approval required before merge).
-2. Add UI for existing APIs: inventory movements, category manager, insight feedback, onboarding browser test.
-3. Decide and build the next data features (unpaid settlement, customers) or the Data Center (import/validate) based on product priority.
-4. Localize API errors through error codes.
+2. Configure Google Cloud OAuth credentials and register redirect URIs; test one live Google round-trip (login, sign-up, link, unlink).
+3. Add UI for remaining APIs: inventory movements, category manager, insight feedback.
+4. Decide and build the next data features (unpaid settlement, customers) or the Data Center (import/validate) based on product priority.
+5. Localize API errors through error codes; add a notification inbox projected from existing rules if needed.

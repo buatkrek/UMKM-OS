@@ -4,7 +4,7 @@ UMKM OS is a mobile-first business operating system for Indonesian culinary UMKM
 
 Core promise: **understand your real business condition, reduce unnecessary losses, and know what to do next.**
 
-Current version: **v0.2.1** (2026-12-17) — v0.2.0 features plus a full feature audit, repaired settings, waste/expense/search UI, a refreshed visual design with original assets, and a desktop layout. See [CHANGELOG.md](CHANGELOG.md) and [docs/DEVELOPMENT/FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md).
+Current version: **v0.3.0** (2026-12-17) — v0.2.1 plus Analytics Excel export, an isolated 3-year demo environment, Google Sign-In/Sign-Up, Copilot historical analysis, an audit log viewer, onboarding checklist, and backup/restore scripts. See [CHANGELOG.md](CHANGELOG.md) and [docs/DEVELOPMENT/FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md).
 
 ## Main features
 
@@ -45,6 +45,14 @@ Current version: **v0.2.1** (2026-12-17) — v0.2.0 features plus a full feature
 - Refreshed design system: warm paper background, deep forest-green panels, solid profit hero with original brand watermark, 16 px cards, keyboard skip link, touch targets ≥ 40 px. At ≥1000 px the bottom navigation becomes a left rail and pages use task-specific two-column layouts.
 - Original assets: brand mark (open ledger with rising bars), app icon SVG + PNG (192, 512), apple-touch icon, empty-state illustration, documented in `frontend/assets/README.md`.
 - Not in this version: Excel/PDF import-export, Data Center, customers, suppliers, receivables/payables, invoices, LLM Copilot. Full list in the feature audit.
+
+**Session 6 additions (v0.3.0)**
+
+- **Analytics → Export Excel:** owner-only `.xlsx` workbook built by the backend for the exact filters on screen (period, date, comparison). Seven sheets (Executive Summary, Daily Breakdown, Transactions, Sales Items, Expenses, Product Performance, Period Comparison), empty sheets omitted, IDR/date/percent formats, bold totals, frozen headers, autofilters, historical HPP snapshots. Docs: [docs/FEATURES/ANALYTICS_EXCEL_EXPORT.md](docs/FEATURES/ANALYTICS_EXCEL_EXPORT.md).
+- **Demo environment — Kedai Rasa Nusantara:** isolated business with 2024-01-01 → 2026-12-17 data. **Coba Demo / Try Demo** on the login screen (or phone `080000000001`, PIN `1234`), **DEMO** badge in the top bar, **Usaha → Reset data demo** (demo owner only, reproducible, never touches real data). Data covers products, ingredients, recipes, purchases, sales, items, expenses, movements, opname, waste, closings, audit rows. Docs: [docs/FEATURES/DEMO_ENVIRONMENT.md](docs/FEATURES/DEMO_ENVIRONMENT.md).
+- **Google Sign-In / Sign-Up:** "Continue with Google" on login and registration, secure OAuth 2.0 / OIDC code flow with state + cookie protection, backend token verification, no auto-merge by email, link/unlink from Settings → Keamanan. **Needs Google Cloud credentials** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, optional `APP_ORIGIN`); without them the button is hidden. Setup guide: [docs/FEATURES/GOOGLE_SIGN_IN.md](docs/FEATURES/GOOGLE_SIGN_IN.md).
+- **Copilot historical analysis** (rule-based, existing Copilot kept): year-to-year and year-to-date comparisons, best profit month, ingredient cost increases, declining products, recommendations; answers use actual authorized business data and state limits; new suggestion chips in Laporan.
+- **Maturity:** audit log viewer (owner only, read-only) in Usaha → Riwayat aktivitas; backend RBAC matrix; onboarding checklist on Home for owners; `scripts/backup.sh`, `scripts/restore.sh`, `scripts/db-check.mjs`; migration v3. Docs: [docs/FEATURES/AUDIT_LOG_AND_BACKUP.md](docs/FEATURES/AUDIT_LOG_AND_BACKUP.md).
 
 ## Screenshots (mobile, 390 px)
 
@@ -97,7 +105,7 @@ backend/   node:http router → controllers/ → modules/ → services/ → repo
 backend/       API: src/{config,middleware,repositories,services,controllers,modules,lib}, tests/, data/ (ignored)
 frontend/      SPA: index.html, styles.css, serve.js, assets/, src/{pages,components,services,i18n}, tests/
 docs/          blueprint, guides, DEVELOPMENT/, TECHNICAL/, FEATURES/, SECURITY/, screenshots/, archive/
-scripts/       dev.sh, test.sh, backup.sh
+scripts/       dev.sh, test.sh, backup.sh, restore.sh, db-check.mjs, make-icons.py
 ```
 
 ## Prerequisites
@@ -109,7 +117,9 @@ Node.js 24 (minimum 22.5 for `node:sqlite`). Nothing else. Verified: Node v24.22
 ```bash
 cd backend
 npm run migrate     # create/upgrade backend/data/umkm-os.db (migrations v1 + v2)
-npm run seed        # optional demo data: phone 081234567890, PIN 1234
+npm run seed        # optional small dev seed: phone 081234567890, PIN 1234 (Warung Bu Sari)
+npm run seed:demo   # optional isolated 3-year demo: Kedai Rasa Nusantara, phone 080000000001, PIN 1234
+npm run demo:reset  # rebuild only the demo dataset (never real data)
 npm start           # http://localhost:3000 (API + frontend)
 ```
 
@@ -120,18 +130,20 @@ cd frontend
 npm start           # http://localhost:5173, API_ORIGIN default http://127.0.0.1:3000
 ```
 
-No `npm install` is needed (no dependencies). Environment variables: `PORT`, `HOST`, `DB_PATH`, `FRONTEND_DIR`, `SERVE_FRONTEND`, `SESSION_TTL_HOURS`, `MAX_BODY_BYTES`; frontend dev server: `FRONTEND_PORT`, `FRONTEND_HOST`, `API_ORIGIN`; see [.env.example](.env.example).
+No `npm install` is needed (no dependencies). Environment variables: `PORT`, `HOST`, `DB_PATH`, `FRONTEND_DIR`, `SERVE_FRONTEND`, `SESSION_TTL_HOURS`, `MAX_BODY_BYTES`; Google sign-in (optional): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `APP_ORIGIN`; backup scripts: `DB_PATH`, `BACKUP_DIR`; frontend dev server: `FRONTEND_PORT`, `FRONTEND_HOST`, `API_ORIGIN`; see [.env.example](.env.example).
+
+Backup and restore (server shell only): `scripts/backup.sh` and `scripts/restore.sh [archive|--latest]`; details in [docs/SECURITY/BACKUP_AND_RECOVERY.md](docs/SECURITY/BACKUP_AND_RECOVERY.md).
 
 PowerShell: `$env:PORT="3000"; npm start`.
 
 ## Run tests
 
 ```bash
-cd backend && npm test        # 36 tests: unit + API + analytics + settings + operations
+cd backend && npm test        # 57 tests: unit + API + analytics + settings + operations + Excel export + demo + Google auth + audit/RBAC/onboarding
 cd frontend && npm test       # 4 tests: i18n key parity, used keys, insight codes
 ```
 
-Result on 2026-12-17 (session 5): backend **36 tests, 36 pass**; frontend **4 tests, 4 pass**. Browser flows were checked with Playwright on the running app: sign-in, every page, settings (profile, theme, language, business, security/PIN), waste, expense list/void, search, analytics filters, simulator, Copilot, CSV, and 320/360/390/768/1024/1440 px with no page errors and no horizontal overflow. Details in [docs/DEVELOPMENT/FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md).
+Result on 2026-12-17 (session 6): backend **57 tests, 57 pass**; frontend **4 tests, 4 pass**. Browser flows were checked with Playwright on the running app: Try Demo + DEMO badge, Analytics Excel export download (workbook validated; figures equal to the screen), audit log and filter, onboarding checklist, demo reset, Copilot historical answers, Google error redirects, 375/768/1280 px — no page errors, no horizontal overflow. Google live sign-in requires credentials and was not tested against Google. Details in [docs/DEVELOPMENT/FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md).
 
 ## Build
 

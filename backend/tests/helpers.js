@@ -1,8 +1,9 @@
 import { once } from "node:events";
 import { startServer } from "../src/server.js";
 
-export async function startTestServer() {
-  const { server, db } = startServer({ port: 0, host: "127.0.0.1", dbPath: ":memory:" });
+export async function startTestServer(overrides = {}) {
+  // Tests never use real Google credentials: Google stays disabled unless a fake client is injected.
+  const { server, db } = startServer({ port: 0, host: "127.0.0.1", dbPath: ":memory:", google: { enabled: false }, appOrigin: "https://app.test", ...overrides });
   await once(server, "listening");
   const base = `http://127.0.0.1:${server.address().port}`;
   return {

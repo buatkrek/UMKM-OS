@@ -158,5 +158,5 @@ API text for errors and legacy insight fields stays Indonesian; the UI renders t
 - Only IDR is supported; no currency conversion.
 - No cash-flow statement, balance sheet, or tax report yet.
 - Product-level revenue is before sale-level discount; discounts are reported at the order level.
-- No export of the analytics report itself (CSV export covers sales, expenses, and products).
+- Analytics Excel export exists since v0.3.0 (see [FEATURES/ANALYTICS_EXCEL_EXPORT.md](FEATURES/ANALYTICS_EXCEL_EXPORT.md)); CSV export still covers sales, expenses, and products only.
 - Daily breakdown uses business dates; cross-midnight sales follow `day_start_hour`.

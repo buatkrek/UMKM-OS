@@ -1339,3 +1339,93 @@ label.check { flex-direction: row; align-items: center; gap: 9px; color: var(--i
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .sk { background: var(--skeleton-a); }
 }
+
+/* ---------- Session 6: demo badge, Google sign-in, Excel export, audit, onboarding ---------- */
+.badge.demo {
+  background: var(--amber-50);
+  color: var(--amber-600);
+  border: 1px solid rgba(180, 110, 10, 0.35);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.auth-alt { margin-top: 14px; }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 12px;
+  color: var(--ink-400);
+  font-size: 12px;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line, rgba(0, 0, 0, 0.1));
+}
+.auth-alt .btn + .btn { margin-top: 8px; }
+.btn.google {
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #c9cdd2;
+  font-weight: 600;
+}
+.btn.google:hover { background: #f7f8f9; }
+.btn.google .google-mark { flex: none; width: 18px; height: 18px; }
+[data-theme="dark"] .btn.google { background: #f4f5f6; color: #1f1f1f; }
+.export-card { padding: 14px 16px; }
+.export-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.export-text { min-width: 0; flex: 1 1 220px; }
+.export-text .list-title { display: flex; align-items: center; gap: 6px; }
+.export-text .list-sub { margin-top: 2px; }
+.export-card .btn { flex: none; }
+.onboarding-card { margin-bottom: 12px; }
+.checklist { display: flex; flex-direction: column; gap: 4px; }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.check-row.done { color: var(--ink-500); }
+.check-row.todo {
+  border-color: var(--line, rgba(0, 0, 0, 0.1));
+  background: var(--panel, transparent);
+  cursor: pointer;
+}
+.check-row.todo:hover { border-color: var(--brand-600); }
+.check-row.todo:focus-visible,
+.check-row.done:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
+.check-dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-400);
+  display: grid;
+  place-items: center;
+  color: var(--accent, var(--brand-600));
+}
+.check-row.done .check-dot { border-color: var(--brand-600); background: var(--brand-50, transparent); }
+.check-dot .ic { width: 14px; height: 14px; }
+.check-label { flex: 1; font-size: 13.5px; font-weight: 600; }
+.check-row .ic:last-child { width: 16px; height: 16px; color: var(--ink-400); }
+@media (max-width: 559px) {
+  .export-card .btn { width: 100%; }
+}

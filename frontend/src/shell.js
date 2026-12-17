@@ -20,6 +20,8 @@ function paintChrome() {
   if (!S.me) return;
   $("bizName").textContent = S.me.business ? S.me.business.name : t("app.name");
   $("bizMeta").textContent = `${t(`role.${S.me.role}`)} · ${fmtDate(S.me.today)}`;
+  const demoBadge = $("demoBadge");
+  if (demoBadge) demoBadge.classList.toggle("hidden", !(S.me.business && S.me.business.is_demo));
   const av = $("profileAvatar");
   if (av) {
     av.textContent = initials(S.me.user ? S.me.user.name : "");

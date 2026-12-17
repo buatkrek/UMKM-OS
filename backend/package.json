@@ -1,6 +1,6 @@
 {
   "name": "umkm-os-backend",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "UMKM OS backend API: auth, catalog, sales, stock, closing, reports, financial analytics, profile and settings",
   "type": "module",
@@ -12,6 +12,8 @@
     "dev": "node --watch src/index.js",
     "test": "node --test",
     "migrate": "node src/migrate.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "seed:demo": "node src/seedDemo.js",
+    "demo:reset": "node src/seedDemo.js --reset"
   }
 }

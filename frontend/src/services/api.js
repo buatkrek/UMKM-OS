@@ -34,7 +34,7 @@ export function clearSession() {
 
 // A 401 from these calls means "wrong old PIN / wrong credentials", not "session expired".
 // They must show an inline error and keep the current session alive.
-const CREDENTIAL_CHECKS = new Set(["/v1/auth/login", "/v1/auth/change-pin"]);
+const CREDENTIAL_CHECKS = new Set(["/v1/auth/login", "/v1/auth/change-pin", "/v1/auth/google/exchange"]);
 
 // All backend communication goes through this function. The API base is the same origin
 // (backend serves frontend/ in single-origin mode, or the frontend dev server proxies /v1).

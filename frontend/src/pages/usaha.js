@@ -1,6 +1,6 @@
 // Usaha: day closing, closing history, staff/cashiers, shortcuts to settings.
 import { S, $, view } from "../state.js";
-import { t, fmtMoney, fmtDate } from "../i18n/index.js";
+import { t, fmtMoney, fmtDate, fmtDateTime } from "../i18n/index.js";
 import { icon } from "../components/icons.js";
 import {
   esc, on, each, pageHead, loadingView, errorView, emptyState, toast, numVal, initials, roleLabel,
@@ -14,23 +14,82 @@ export async function enterUsaha() {
   loadingView();
   try {
     const isOwner = S.me.role === "owner";
-    const [prev, closings, members] = await Promise.all([
+    const auditUrl = `/v1/audit-logs?limit=20${S.auditFilter ? `&action=${encodeURIComponent(S.auditFilter)}` : ""}`;
+    const [prev, closings, members, audit] = await Promise.all([
       api("GET", `/v1/closings/preview?date=${S.me.today}`),
       api("GET", "/v1/closings?limit=14"),
       isOwner ? api("GET", "/v1/business/members") : Promise.resolve({ members: [] }),
+      isOwner ? api("GET", auditUrl) : Promise.resolve({ logs: [], actions: [], has_more: false, next_before: null }),
     ]);
     S.closingPreview = prev;
     S.closings = closings.closings;
     S.members = members.members;
+    S.auditLogs = audit.logs || [];
+    S.auditActions = audit.actions || [];
+    S.auditHasMore = Boolean(audit.has_more);
+    S.auditNextBefore = audit.next_before || null;
     renderUsaha();
   } catch (err) {
     errorView(err, enterUsaha);
   }
 }
 
+function auditLabel(action) {
+  const key = `audit.a.${String(action).replace(/\./g, "_")}`;
+  const label = t(key);
+  return label === key ? action : label;
+}
+
+function auditDetail(detail) {
+  if (!detail || typeof detail !== "object") return "";
+  const parts = [];
+  if (detail.reason) parts.push(String(detail.reason));
+  else if (detail.note) parts.push(String(detail.note));
+  if (detail.before !== undefined && detail.after !== undefined) parts.push(t("audit.changed"));
+  if (Array.isArray(detail.changed) && detail.changed.length) parts.push(detail.changed.join(", "));
+  return parts.join(" · ").slice(0, 120);
+}
+
+function auditCard() {
+  const logs = S.auditLogs || [];
+  return `<div class="card">
+    <div class="card-head"><h3>${icon("shield")} ${esc(t("audit.title"))}</h3><span class="sec-hint">${esc(t("audit.hint"))}</span></div>
+    <p class="field-hint" style="margin-bottom:10px">${icon("info")}<span>${esc(t("audit.sub"))}</span></p>
+    <label>${esc(t("audit.filter"))}
+      <select id="auditAction">
+        <option value="">${esc(t("audit.all"))}</option>
+        ${(S.auditActions || []).map((a) => `<option value="${esc(a)}" ${S.auditFilter === a ? "selected" : ""}>${esc(auditLabel(a))}</option>`).join("")}
+      </select>
+    </label>
+    <div style="margin-top:8px">
+      ${logs.length ? logs.map((l) => {
+        const extra = auditDetail(l.detail);
+        return `<div class="list-row">
+          <span class="avatar sm gray">${icon("shield")}</span>
+          <div class="list-main">
+            <div class="list-title">${esc(auditLabel(l.action))}</div>
+            <div class="list-sub">${esc(fmtDateTime(l.created_at))} · ${esc(l.actor ? l.actor.name : t("audit.system"))}${extra ? ` · ${esc(extra)}` : ""}</div>
+          </div>
+          <div class="list-side"><div class="tiny muted num">${esc(l.entity_type || "")}</div></div>
+        </div>`;
+      }).join("") : emptyState("shield", t("audit.emptyTitle"), t("audit.emptyText"))}
+    </div>
+    ${S.auditHasMore ? `<button class="btn soft block small" id="auditMore" type="button" style="margin-top:10px">${esc(t("audit.loadMore"))}</button>` : ""}
+  </div>`;
+}
+
+function demoCard() {
+  return `<div class="card demo-card">
+    <div class="card-head"><h3>${icon("flask")} ${esc(t("demo.cardTitle"))}</h3><span class="badge demo">DEMO</span></div>
+    <p class="field-hint" style="margin-bottom:10px">${icon("info")}<span>${esc(t("demo.cardText"))}</span></p>
+    <button class="btn danger block" id="demoResetBtn" type="button">${icon("refresh")} ${esc(t("demo.resetBtn"))}</button>
+  </div>`;
+}
+
 export function renderUsaha() {
   const isOwner = S.me.role === "owner";
   const p = S.closingPreview;
+  const isDemo = isOwner && S.me.business && S.me.business.is_demo;
   view().innerHTML = `
     ${pageHead(t("usaha.title"), t("usaha.sub"))}
     <div class="usaha-grid">
@@ -74,8 +133,10 @@ export function renderUsaha() {
           <div class="list-side"><div class="list-title num">${fmtMoney(c.counted_cash)}</div><div class="tiny">${esc(t("usaha.inDrawer"))}</div></div>
         </div>`).join("") : emptyState("calendar", t("usaha.historyEmptyTitle"), t("usaha.historyEmptyText"))}
     </div>
+    ${isOwner ? auditCard() : ""}
     </div>
     <div class="usaha-side">
+    ${isDemo ? demoCard() : ""}
     <button class="card link-card" type="button" data-settings-go="business">
       <span class="avatar">${icon("gear")}</span>
       <span class="link-card-main"><span class="list-title">${esc(t("usaha.settingsLink"))}</span><span class="list-sub">${esc(t("usaha.settingsLinkText"))}</span></span>
@@ -145,5 +206,53 @@ export function renderUsaha() {
   });
   on("logoutBtn2", "click", () => {
     if (window.confirm(t("security.logoutConfirm"))) logout();
+  });
+  on("auditAction", "change", (e) => {
+    S.auditFilter = e.target.value;
+    enterUsaha();
+  });
+  on("auditMore", "click", async () => {
+    const btn = $("auditMore");
+    try {
+      if (btn) btn.disabled = true;
+      const q = new URLSearchParams({ limit: "20" });
+      if (S.auditFilter) q.set("action", S.auditFilter);
+      if (S.auditNextBefore) q.set("before", S.auditNextBefore);
+      const res = await api("GET", `/v1/audit-logs?${q.toString()}`);
+      S.auditLogs = [...S.auditLogs, ...(res.logs || [])];
+      S.auditActions = res.actions || S.auditActions;
+      S.auditHasMore = Boolean(res.has_more);
+      S.auditNextBefore = res.next_before || null;
+      renderUsaha();
+    } catch (err) {
+      toast(err.message);
+      if (btn) btn.disabled = false;
+    }
+  });
+  on("demoResetBtn", "click", async () => {
+    if (!window.confirm(t("demo.resetConfirm"))) return;
+    const btn = $("demoResetBtn");
+    try {
+      if (btn) btn.disabled = true;
+      const res = await api("POST", "/v1/demo/reset");
+      // Clear caches that belong to the old demo dataset.
+      S.report = null;
+      S.analyticsReport = null;
+      S.deadStock = null;
+      S.insights = [];
+      S.copilotAnswer = null;
+      S.simResult = null;
+      S.products = [];
+      S.ingredients = [];
+      S.categories = [];
+      S.expenseCats = [];
+      S.expenses = [];
+      S.inventory = [];
+      toast(t("demo.resetToast", { count: res.counts.transactions }));
+      await enterUsaha();
+    } catch (err) {
+      toast(err.message);
+      if (btn) btn.disabled = false;
+    }
   });
 }

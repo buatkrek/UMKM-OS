@@ -48,6 +48,15 @@ export function loadConfig(env = process.env, overrides = {}) {
         ? overrides.sessionTtlHours
         : positiveNumber(env.SESSION_TTL_HOURS, DEFAULTS.sessionTtlHours),
     maxBodyBytes: overrides.maxBodyBytes !== undefined ? overrides.maxBodyBytes : positiveNumber(env.MAX_BODY_BYTES, DEFAULTS.maxBodyBytes),
+    // Google OAuth is optional. Empty values disable the Google buttons (no fake login).
+    google: overrides.google || {
+      clientId: env.GOOGLE_CLIENT_ID || "",
+      clientSecret: env.GOOGLE_CLIENT_SECRET || "",
+      redirectUri: env.GOOGLE_REDIRECT_URI || "",
+    },
+    // Public origin of the app for OAuth redirects, for example https://app.example.id.
+    // When empty, the request host is used (fine for local development behind a registered redirect URI).
+    appOrigin: overrides.appOrigin !== undefined ? overrides.appOrigin : env.APP_ORIGIN || "",
   };
 }
 

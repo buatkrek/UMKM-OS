@@ -241,3 +241,48 @@ Folder: `docs/screenshots/audit/before/` and `docs/screenshots/audit/after/`.
 | New search / waste / expense list | — | `after/21`–`after/24` |
 
 See [DESIGN_SYSTEM.md](../TECHNICAL/DESIGN_SYSTEM.md) for the visual rules and [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) for the change record.
+
+---
+
+## Session 6 addendum (v0.3.0, 2026-12-17)
+
+This addendum lists what changed after the session-5 audit. The section above remains the session-5 record.
+
+### New and changed surfaces (all checked in the browser)
+
+| Surface | Status | Evidence |
+|---|---|---|
+| Login / Register: **Coba Demo / Try Demo** button + hint | WORKING | Shown only when `demo_enabled`; creates a demo session and opens Kedai Rasa Nusantara with the toast "Anda masuk ke lingkungan DEMO…" |
+| Login / Register: **Lanjutkan dengan Google / Continue with Google** button | WORKING (hidden without credentials) | Rendered when `/v1/auth/config` reports enabled (verified with mocked config: G mark, divider, href `/v1/auth/google/start`); hidden on the real dev server (no credentials). Live Google round-trip not tested |
+| DEMO badge in the top bar | WORKING | Visible on demo sessions only; hidden for "Warung Bu Sari" |
+| Analytics → **Export Excel** card + button | WORKING | Downloaded June-2025 exports with previous and year-ago comparison; filename, toast, and workbook figures equal to the screen and database |
+| Usaha → **Lingkungan Demo** reset card | WORKING | Demo owner only; confirm dialog; reset rebuilt 16,300 transactions; audit row `demo.reset`; real owner sees no card (403 from API) |
+| Usaha → **Riwayat aktivitas** audit card | WORKING | Owner only; rows with translated labels, actor, time; filter select; cursor "load more" present when more rows exist; cashiers get 403 and no card |
+| Home → **Langkah awal** onboarding card | WORKING | Real owner showed 6/7; clicking the report step opened Laporan, marked `report_viewed`, and the card disappeared on return. Demo business and completed accounts show no card |
+| Settings → Keamanan → Google account card | WORKING / hidden when unconfigured | No card on the dev server without Google env (expected); API status endpoint tested |
+| Laporan → Copilot chips (4 new) | WORKING | Answers returned with demo figures (2024 vs 2025 revenue, best month, declining products, ingredient cost increases); existing chips and free-text questions still work |
+| Error redirects (`?google_error=…`, bad `?google=ok&code=…`) | WORKING | Translated toasts, address bar cleaned, existing session kept on link errors; bogus exchange code shows the Google expiry message |
+
+### Gaps closed since session 5
+
+- Excel `.xlsx` export (Analytics, selected filters) — implemented with 7 worksheets, formatting, and tests (`docs/FEATURES/ANALYTICS_EXCEL_EXPORT.md`).
+- Onboarding checklist UI and report-view tracking — implemented.
+- Audit log UI (read-only history) — implemented.
+- Backup/restore workflow — scripts implemented and tested; no scheduling/off-site copy yet.
+- Google sign-in — implemented structurally and tested with a fake client + real token verification; needs Google Cloud credentials.
+- Demo dataset that supports historical questions — implemented (2024–2026, deterministic).
+
+### Still missing or externally blocked (after session 6)
+
+| Item | Status | Note |
+|---|---|---|
+| Live Google OAuth with real credentials | BLOCKED — external config | Needs Google Cloud OAuth client, redirect URIs, env vars (see `docs/FEATURES/GOOGLE_SIGN_IN.md`) |
+| Notification inbox / push / email | NOT BUILT (evaluated) | Existing Home Guardian cards, stock check, Dead Stock list, and Copilot cover the signals; inbox needs read state and channels |
+| Excel import, PDF reports, Data Center | NOT STARTED | Out of scope for session 6 |
+| Customers, suppliers, receivables, payables, invoices | NOT STARTED | Modules do not exist in the data model |
+| Inventory movement history UI, category manager UI, unarchive product, remove staff, insight feedback buttons | NOT STARTED | APIs exist for several of these |
+| API error-message localization | NOT STARTED | Errors stay Indonesian |
+| Per-business restore, scheduled backups, off-site copies | NOT STARTED | Restore is a full-database operator script by design |
+| LLM Copilot, OCR, voice, OTP/email verification, billing, multi-outlet UI, offline sync, Flutter app | NOT STARTED | Unchanged from session 5 |
+| HTTPS production deployment, CI, monitoring | NOT STARTED | Deployment phase |
+| PR creation to main | BLOCKED | No `gh` CLI or GitHub token in this environment; push to the development branch works |

@@ -32,14 +32,16 @@ export async function enterSettings() {
   setActiveNav("usaha");
   loadingView();
   try {
-    const [settings, profile, sessions] = await Promise.all([
+    const [settings, profile, sessions, googleStatus] = await Promise.all([
       api("GET", "/v1/settings"),
       api("GET", "/v1/profile"),
       api("GET", "/v1/auth/sessions"),
+      api("GET", "/v1/auth/google/status").catch(() => null),
     ]);
     S.settings = settings;
     S.profile = profile;
     S.sessions = sessions.sessions;
+    S.googleStatus = googleStatus;
     renderSettings();
   } catch (err) {
     errorView(err, enterSettings);
@@ -199,8 +201,24 @@ function businessSection() {
     </div>`;
 }
 
-function securitySection() {
+// Google account card: hidden when Google sign-in is not configured and nothing is linked.
+function googleCard() {
+  const g = S.googleStatus;
+  if (!g || (!g.enabled && !g.linked)) return "";
+  const status = g.linked
+    ? `<div class="kv"><span class="k">${esc(t("google.linkedAs"))}</span><span class="v">${esc(g.google_email || "-")}</span></div>
+       <p class="field-hint" style="margin-bottom:10px">${icon("info")}<span>${esc(t(g.can_unlink ? "google.linkedText" : "google.onlyGoogleText"))}</span></p>
+       ${g.can_unlink ? `<button class="btn soft block" id="googleUnlink" type="button">${esc(t("google.unlink"))}</button>` : ""}`
+    : `<p class="field-hint" style="margin-bottom:10px">${icon("info")}<span>${esc(t("google.linkText"))}</span></p>
+       <button class="btn soft block" id="googleLink" type="button">${esc(t("google.link"))}</button>`;
   return `<div class="card">
+      <div class="card-head"><h3>${icon("shield")} ${esc(t("google.cardTitle"))}</h3>${g.linked ? `<span class="badge ok">${esc(t("google.linkedBadge"))}</span>` : `<span class="badge muted">${esc(t("google.notLinkedBadge"))}</span>`}</div>
+      ${status}
+    </div>`;
+}
+
+function securitySection() {
+  return `${googleCard()}<div class="card">
       <div class="card-head"><h3>${icon("lock")} ${esc(t("security.changePin"))}</h3></div>
       <p class="field-hint" style="margin-bottom:12px">${icon("info")}<span>${esc(t("security.changePinDesc"))}</span></p>
       <form id="pinForm" class="stack">
@@ -393,5 +411,26 @@ function bindSettings() {
 
   on("logoutBtn3", "click", () => {
     if (window.confirm(t("security.logoutConfirm"))) logout();
+  });
+  on("googleLink", "click", async () => {
+    try {
+      const res = await api("POST", "/v1/auth/google/link/start", {});
+      if (res && res.url) window.location.href = res.url;
+      else toast(t("google.linkFailed"));
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  on("googleUnlink", "click", async () => {
+    if (!window.confirm(t("google.unlinkConfirm"))) return;
+    try {
+      await api("POST", "/v1/auth/google/unlink", {});
+      S.googleStatus = await api("GET", "/v1/auth/google/status").catch(() => S.googleStatus);
+      await loadMe();
+      toast(t("google.unlinkedToast"));
+      renderSettings();
+    } catch (err) {
+      toast(err.message);
+    }
   });
 }

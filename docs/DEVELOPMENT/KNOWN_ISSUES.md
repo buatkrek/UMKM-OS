@@ -41,3 +41,18 @@
 | K-23 | The seeded demo business has sales only for 13–16 Dec 2026 and business "today" is 17 Dec 2026, so today's hero shows IDR 0 and some comparison periods are empty. This is seed data, not a bug |
 | K-24 | Seeded stock for "Es batu" is `-100 g` because recorded sales consumed more than recorded purchases. It is shown as recorded |
 | K-25 | After the session-5 browser audit the demo database contains one voided expense (`Uji audit`, 1,234) and one waste movement on "Cup plastik" (0.01 pcs). All temporary settings were reverted |
+
+## Session 6 (v0.3.0)
+
+| # | Note |
+|---|---|
+| K-26 | **Google live sign-in is untested.** The flow is covered by tests with a fake Google client and real RS256/JWKS verification, and by browser checks with a mocked config, but no real Google Cloud credentials exist in this environment. Until `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / redirect URIs are configured, the Google button is hidden (this is intentional, not a bug) |
+| K-27 | Behind a TLS-terminating reverse proxy, set `APP_ORIGIN` (and `GOOGLE_REDIRECT_URI`) to the public origin. Without `APP_ORIGIN` the backend derives the origin from `X-Forwarded-Proto` / `Host`; if the proxy does not send the proto header, redirects use `http://` and browsers on an HTTPS preview host show a navigation error |
+| K-28 | No notification center/inbox, no push or email delivery, no per-user alert thresholds. Home shows at most three insight cards plus the stock-check card; Dead Stock list and Copilot cover the rest (see `AUDIT_LOG_AND_BACKUP.md` §D) |
+| K-29 | Excel export limits: custom ranges stay capped at 366 days like Analytics; Sales Items / Product Performance revenue is pre-discount line totals (transaction discounts are not allocated per item and are shown in workbook notes); there is no Excel import |
+| K-30 | Backup/restore are full-database operator scripts only — no per-business restore and no restore API; stop the backend before restoring. No scheduled/off-site backups yet |
+| K-31 | Demo dataset ends at 2026-12-17 (capped at "today"); on later dates the demo has no sales after that date, so "today" widgets are empty until the demo is rebuilt with a later date range (the seed still caps at 2026-12-17 by design for this session) |
+| K-32 | Demo reset rebuilds the whole demo dataset (~16.3k transactions) in a single transaction, which takes a few seconds; the Usaha page shows a loading state meanwhile |
+| K-33 | Copilot remains rule-based (no LLM). Some Indonesian answers embed the raw ISO date range ("2026-09-19 to 2026-12-17") — readable, not localized to date format preferences |
+| K-34 | API error messages remain Indonesian even in English UI (unchanged from v0.2) |
+| K-35 | `scripts/backup.sh`/`restore.sh` were tested on a copy of the development database in a temp folder; no scheduled backup job, restore drill on production, or off-site copy exists yet |

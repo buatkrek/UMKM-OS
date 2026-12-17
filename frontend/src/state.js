@@ -47,6 +47,16 @@ export const S = {
   settings: null,
   sessions: [],
   menuOpen: false,
+  // Public auth options (Google enabled / demo available), loaded once from /v1/auth/config.
+  authConfig: null,
+  flashGoogle: null,
+  googleStatus: null,
+  onboarding: null,
+  auditLogs: [],
+  auditActions: [],
+  auditHasMore: false,
+  auditNextBefore: null,
+  auditFilter: "",
 };
 
 export const $ = (id) => document.getElementById(id);
@@ -88,4 +98,11 @@ export function resetSessionState() {
   S.profile = null;
   S.settings = null;
   S.sessions = [];
+  S.googleStatus = null;
+  S.onboarding = null;
+  S.auditLogs = [];
+  S.auditActions = [];
+  S.auditHasMore = false;
+  S.auditNextBefore = null;
+  S.auditFilter = "";
 }
