@@ -372,6 +372,8 @@ function renderAnalytics() {
       ${periodLine(t("analytics.periodA"), r.period_a, partialA)}
       ${r.period_b ? periodLine(t("analytics.periodB"), r.period_b, false) : ""}
     </div>
+    <div class="report-grid">
+    <div class="report-main">
     <div class="card hero">
       <div class="hero-top">
         <span class="hero-label">${icon("trendUp")} ${esc(t("analytics.netProfit"))} · ${esc(t("analytics.periodA"))}</span>
@@ -400,15 +402,19 @@ function renderAnalytics() {
     </div>
     ${comparisonCard(r)}
     ${dailyTrendChart(r)}
+    ${dailyTable(r)}
+    </div>
+    <div class="report-side">
     ${monthlyChart(r)}
     ${dayCards(r)}
-    ${dailyTable(r)}
     ${topProductsCard(r)}
     <div class="sec-head"><h2 class="sec-title">${esc(t("analytics.insightsTitle"))}</h2></div>
     ${(r.insights || []).map(insightCard).join("") || `<div class="card">${emptyState("sparkles", t("laporan.noInsightsTitle"), t("laporan.noInsightsText"))}</div>`}
     <div class="card">
       <div class="card-head"><h3>${icon("info")} ${esc(t("analytics.formulaTitle"))}</h3></div>
       <p class="field-hint"><span>${esc(t("analytics.formulaText"))}</span></p>
+    </div>
+    </div>
     </div>`;
 
   bindTabs();

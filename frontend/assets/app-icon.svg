@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="UMKM OS">
+  <!-- Original UMKM OS app icon. Same geometry as logo-mark.svg, sized for home screens and install prompts. -->
+  <rect width="512" height="512" rx="112" fill="#0f513d"/>
+  <g fill="none" stroke="#f7f4ec" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 112h188a44 44 0 0 1 44 44v238H204a44 44 0 0 1-44-44z"/>
+    <path d="M160 356a44 44 0 0 1 44-44h188"/>
+    <path d="M236 268v-44M284 268v-76M332 268v-52" stroke="#f0c36a"/>
+  </g>
+</svg>

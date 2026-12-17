@@ -2,6 +2,48 @@
 
 All notable changes to UMKM OS. Format follows Keep a Changelog; versions use SemVer.
 
+## [0.2.1] — 2026-12-17 (session 5: audit, fixes, UI refresh)
+
+### Fixed
+
+- **Settings → Profil saya:** saving failed with `$ is not defined` because `settings.js` used `$()` without importing it. Fixed import; profile save now updates the top bar and persists.
+- **Settings → Preferensi usaha (save):** same import bug; saving business name, phone, address, timezone, day start, tolerance, currency, and default period now works and persists.
+- **Security → Ganti PIN:** the same bug, plus a wrong old PIN returned 401 and the API helper treated it as session expiry, logging the user out. `frontend/src/services/api.js` now treats `/v1/auth/login` and `/v1/auth/change-pin` 401s as credential errors (inline message, session kept). API contract unchanged.
+- Top bar now refreshes immediately after profile, language, or date-format changes (`refreshChrome()` in `shell.js`, called from `main.js`).
+- Changing the default report period applies to Analytics in the same session (no reload needed).
+- Logout and session expiry clear cart, reports, loaded lists, and other account data (`resetSessionState()` in `state.js`).
+- Profile menu fits a 320 px screen; filter chips are 40 px and choice pills 42 px tall.
+- Home "Perlu perhatian" no longer repeats the today's profit card already shown in the hero.
+- Currency in business preferences is a disabled read-only `IDR` field instead of a one-option select.
+- English grammar for item counts and low-stock/expiring insight titles.
+
+### Added
+
+- **Produk → Bahan: "Buang / waste" form** on every ingredient card (`POST /v1/inventory/waste` already existed). Shows remaining stock after saving.
+- **Catat → Pengeluaran: recent expenses list** (last 6) with an owner-only "Batalkan" action for today's recorded expenses (reason prompt; `POST /v1/expenses/:id/void`). Shows the "Dibatalkan" badge for voided rows.
+- **Produk & Bahan search:** live client-side filter over loaded products/ingredients with `shown of total` count, empty state, and clear button.
+- Original visual assets: `frontend/assets/logo-mark.svg`, `app-icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `empty-ledger.svg`, `README.md`; generator `scripts/make-icons.py` (pure Python, no dependencies). Wired into `favicon`, `apple-touch-icon`, and `manifest.webmanifest`.
+- New icon `search` and `brand` in the existing inline SVG family; skip-to-content link; `.brand-kicker` above the business name.
+- Backend test file `backend/tests/operations.test.js`: opname, waste, invalid waste input, cashier restrictions, expense list/void/report exclusion, adding an existing registered user as a cashier.
+- Documentation tree: `docs/DEVELOPMENT/{FEATURE_AUDIT,IMPLEMENTATION_STATUS,DEVELOPMENT_LOG,DECISION_LOG,KNOWN_ISSUES}.md`, `docs/TECHNICAL/{DESIGN_SYSTEM,FRONTEND_GUIDE,BACKEND_GUIDE,PROJECT_STRUCTURE}.md`, `docs/FEATURES/USER_SETTINGS_GUIDE.md`, `docs/SECURITY/SECURITY_GUIDE.md`; audit screenshots under `docs/screenshots/audit/{before,after}/`.
+
+### Changed
+
+- **Design system refresh:** warm paper background and deep forest-green palette in light mode, warm-green dark theme; solid deep-green hero with a faint watermark of the brand glyph (gradient removed); 16 px cards and quieter elevation; refined type hierarchy; consistent focus states.
+- **Desktop layout (≥1000 px):** bottom navigation becomes a 208 px left rail; Beranda, Analitik/Ringkasan, and Usaha use two-column task grids; Produk uses a two-column card grid; Catat and Settings keep a focused reading column. Mobile layout is unchanged below 1000 px.
+- `frontend/index.html` top bar markup and brand mark; `frontend/src/pages/auth.js` uses the new brand glyph.
+- Frontend and backend package versions set to `0.2.1`.
+
+### Not included (documented in the feature audit)
+
+- Excel `.xlsx` import/export, PDF reports, Data Center import validation, customers, suppliers, receivables settlement, payables, invoices/quotations, category manager UI, unarchive product, remove staff, inventory movement history screen, insight feedback buttons, LLM Copilot, API error localization, multi-outlet UI, offline mode, Flutter client.
+
+### Tests
+
+- Backend: **36 tests, 36 pass** (`cd backend && npm test`).
+- Frontend: **4 tests, 4 pass** (`cd frontend && npm test`).
+- Browser (Playwright): settings flows, persistence, theme/language, waste, expense void, search, analytics filters, simulator, Copilot, CSV, 320–1440 px, light/dark, ID/EN — no page errors, no overflow; financial figures cross-checked against SQLite.
+
 ## [0.2.0] — 2026-12-15 (session 4)
 
 ### Changed

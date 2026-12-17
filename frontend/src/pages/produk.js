@@ -35,14 +35,22 @@ export function renderProduk() {
     <button type="button" class="seg-btn ${S.produkTab === "produk" ? "active" : ""}" data-ptab="produk">${icon("store")}<span>${esc(t("produk.tabProducts", { count: S.products.length }))}</span></button>
     <button type="button" class="seg-btn ${S.produkTab === "bahan" ? "active" : ""}" data-ptab="bahan">${icon("box")}<span>${esc(t("produk.tabIngredients", { count: S.ingredients.length }))}</span></button>
   </div>`;
-  let html = `${pageHead(t("produk.title"), t("produk.sub"))}${seg}`;
+  const hasItems = S.produkTab === "produk" ? S.products.length > 0 : S.ingredients.length > 0;
+  const search = hasItems
+    ? `<div class="search-box">
+        <span class="search-ic" aria-hidden="true">${icon("search")}</span>
+        <input id="produkSearch" type="search" value="${esc(S.produkQuery || "")}" placeholder="${esc(t("produk.searchPlaceholder"))}" aria-label="${esc(t("produk.searchAria"))}" maxlength="60" autocomplete="off">
+        <span class="search-count num" id="searchCount" aria-live="polite"></span>
+      </div>`
+    : "";
+  let html = `${pageHead(t("produk.title"), t("produk.sub"))}${seg}${search}`;
   if (S.produkTab === "produk") {
     if (isOwner && S.formProduct === "new") html += `<div class="card">${renderProductForm(null)}</div>`;
     if (!S.products.length && S.formProduct !== "new") {
       html += `<div class="card">${emptyState("store", t("produk.emptyProductsTitle"), t("produk.emptyProductsText"), isOwner ? `<button class="btn primary" id="addProduct" type="button">${icon("plus")} ${esc(t("produk.addProduct"))}</button>` : "")}</div>`;
     } else {
-      html += S.products.map((p) => `
-        <div class="card">
+      html += `<div class="card-grid">${S.products.map((p) => `
+        <div class="card item-card" data-name="${esc(p.name.toLowerCase())}">
           <div class="item-head">
             <span class="avatar">${esc(initials(p.name))}</span>
             <div class="item-main">
@@ -66,7 +74,7 @@ export function renderProduk() {
           </div>` : ""}
           ${isOwner && S.formProduct === p.id ? renderProductForm(p) : ""}
           ${isOwner && S.recipeOpen === p.id ? renderRecipeEditor(p) : ""}
-        </div>`).join("");
+        </div>`).join("")}</div>`;
       if (isOwner && S.formProduct !== "new") html += `<button class="btn soft block" id="addProduct" type="button">${icon("plus")} ${esc(t("produk.addProduct"))}</button>`;
     }
   } else {
@@ -74,8 +82,8 @@ export function renderProduk() {
     if (!S.ingredients.length && S.ingredientForm !== "new") {
       html += `<div class="card">${emptyState("box", t("produk.emptyIngredientsTitle"), t("produk.emptyIngredientsText"), isOwner ? `<button class="btn primary" id="addIngredient" type="button">${icon("plus")} ${esc(t("produk.addIngredient"))}</button>` : "")}</div>`;
     } else {
-      html += S.ingredients.map((i) => `
-        <div class="card">
+      html += `<div class="card-grid">${S.ingredients.map((i) => `
+        <div class="card item-card" data-name="${esc(i.name.toLowerCase())}">
           <div class="item-head">
             <span class="avatar blue">${esc(initials(i.name))}</span>
             <div class="item-main">
@@ -90,12 +98,17 @@ export function renderProduk() {
           ${isOwner ? `<div class="btn-row" style="margin-top:10px">
             <button class="btn small" type="button" data-editi="${esc(i.id)}">${icon("edit")} ${esc(t("produk.edit"))}</button>
             <button class="btn small" type="button" data-buy="${esc(i.id)}">${icon("plus")} ${esc(t("produk.buy"))}</button>
+            <button class="btn small" type="button" data-waste="${esc(i.id)}">${icon("trash")} ${esc(t("produk.waste"))}</button>
           </div>` : ""}
           ${isOwner && S.ingredientForm === i.id ? renderIngredientForm(i) : ""}
           ${isOwner && S.purchaseFor === i.id ? renderPurchaseForm(i) : ""}
-        </div>`).join("");
+          ${isOwner && S.wasteFor === i.id ? renderWasteForm(i) : ""}
+        </div>`).join("")}</div>`;
       if (isOwner && S.ingredientForm !== "new") html += `<button class="btn soft block" id="addIngredient" type="button">${icon("plus")} ${esc(t("produk.addIngredient"))}</button>`;
     }
+  }
+  if (hasItems) {
+    html += `<div class="card hidden" id="searchEmpty">${emptyState("search", t("produk.searchEmptyTitle"), t("produk.searchEmptyText"), `<button class="btn small" type="button" id="clearSearch">${esc(t("produk.searchClear"))}</button>`)}</div>`;
   }
   view().innerHTML = html;
   each("[data-ptab]", "click", (e, el) => {
@@ -103,9 +116,32 @@ export function renderProduk() {
     S.formProduct = null;
     S.ingredientForm = null;
     S.purchaseFor = null;
+    S.wasteFor = null;
+    S.produkQuery = "";
     renderProduk();
   });
   bindProdukHandlers();
+  applyProdukFilter();
+}
+
+// Client-side filter over the loaded products/ingredients. Works on every keystroke without re-render.
+function applyProdukFilter() {
+  const input = document.getElementById("produkSearch");
+  if (!input) return;
+  const q = (input.value || "").trim().toLowerCase();
+  S.produkQuery = input.value || "";
+  let shown = 0;
+  let total = 0;
+  document.querySelectorAll(".item-card").forEach((card) => {
+    total += 1;
+    const hit = !q || (card.dataset.name || "").includes(q);
+    card.classList.toggle("hidden", !hit);
+    if (hit) shown += 1;
+  });
+  const count = document.getElementById("searchCount");
+  if (count) count.textContent = q ? t("produk.searchCount", { shown, total }) : "";
+  const empty = document.getElementById("searchEmpty");
+  if (empty) empty.classList.toggle("hidden", !(q && shown === 0));
 }
 
 function renderProductForm(p) {
@@ -192,7 +228,31 @@ function renderPurchaseForm(ing) {
   </form>`;
 }
 
+function renderWasteForm(ing) {
+  return `<form class="inline-form" data-wasteform="${esc(ing.id)}">
+    <h3>${esc(t("produk.wasteTitle", { name: ing.name }))}</h3>
+    <div class="grid2">
+      <label>${esc(t("waste.qty", { unit: ing.unit }))} <input class="wf" data-f="qty" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label>${esc(t("waste.reason"))} <input class="wf" data-f="reason" maxlength="200" minlength="2" placeholder="${esc(t("waste.reasonPlaceholder"))}" required></label>
+    </div>
+    <p class="field-hint">${icon("info")}<span>${esc(t("waste.hint"))}</span></p>
+    <div class="btn-row">
+      <button class="btn primary" type="submit">${icon("check")} ${esc(t("waste.save"))}</button>
+      <button class="btn" type="button" data-cancel-waste="1">${esc(t("waste.cancel"))}</button>
+    </div>
+  </form>`;
+}
+
 function bindProdukHandlers() {
+  on("produkSearch", "input", () => applyProdukFilter());
+  on("clearSearch", "click", () => {
+    const input = document.getElementById("produkSearch");
+    if (input) {
+      input.value = "";
+      input.focus();
+    }
+    applyProdukFilter();
+  });
   on("addProduct", "click", () => { S.formProduct = "new"; S.recipeOpen = null; S.produkTab = "produk"; renderProduk(); });
   on("addIngredient", "click", () => { S.ingredientForm = "new"; S.purchaseFor = null; S.produkTab = "bahan"; renderProduk(); });
   each("[data-editp]", "click", (e, el) => { S.formProduct = el.dataset.editp; S.recipeOpen = null; renderProduk(); });
@@ -252,8 +312,27 @@ function bindProdukHandlers() {
     }
   });
 
-  each("[data-editi]", "click", (e, el) => { S.ingredientForm = el.dataset.editi; S.purchaseFor = null; renderProduk(); });
-  each("[data-buy]", "click", (e, el) => { S.purchaseFor = el.dataset.buy; S.ingredientForm = null; renderProduk(); });
+  each("[data-editi]", "click", (e, el) => { S.ingredientForm = el.dataset.editi; S.purchaseFor = null; S.wasteFor = null; renderProduk(); });
+  each("[data-buy]", "click", (e, el) => { S.purchaseFor = el.dataset.buy; S.ingredientForm = null; S.wasteFor = null; renderProduk(); });
+  each("[data-waste]", "click", (e, el) => { S.wasteFor = S.wasteFor === el.dataset.waste ? null : el.dataset.waste; S.ingredientForm = null; S.purchaseFor = null; renderProduk(); });
+  each("[data-cancel-waste]", "click", () => { S.wasteFor = null; renderProduk(); });
+  each("[data-wasteform]", "submit", async (e, form) => {
+    e.preventDefault();
+    const g = (f) => form.querySelector(`.wf[data-f="${f}"]`);
+    const ing = S.ingredients.find((x) => x.id === form.dataset.wasteform);
+    try {
+      const res = await api("POST", "/v1/inventory/waste", {
+        product_id: form.dataset.wasteform,
+        qty: Number(g("qty").value),
+        reason: g("reason").value.trim(),
+      });
+      toast(t("waste.savedToast", { qty: res.qty_on_hand, unit: ing ? ing.unit : "" }));
+      S.wasteFor = null;
+      await enterProduk();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
   each("[data-buyform]", "submit", async (e, form) => {
     e.preventDefault();
     const g = (f) => form.querySelector(`.bf[data-f="${f}"]`);

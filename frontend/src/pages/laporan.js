@@ -99,6 +99,8 @@ function renderLaporanSummary() {
       <button type="button" class="seg-btn ${S.period === 7 ? "active" : ""}" data-period="7">${icon("calendar")}<span>${esc(t("laporan.period7"))}</span></button>
       <button type="button" class="seg-btn ${S.period === 30 ? "active" : ""}" data-period="30">${icon("calendar")}<span>${esc(t("laporan.period30"))}</span></button>
     </div>
+    <div class="report-grid">
+    <div class="report-main">
     <div class="card hero">
       <div class="hero-top"><span class="hero-label">${icon("trendUp")} ${esc(t("laporan.hero"))}</span></div>
       <div class="hero-value num">${fmtMoney(s.estimated_profit)}</div>
@@ -151,6 +153,8 @@ function renderLaporanSummary() {
         <button class="btn small soft" type="button" data-csv="products">${icon("download")} ${esc(t("laporan.exportProducts"))}</button>
       </div>
     </div>
+    </div>
+    <div class="report-side">
 
     <div class="sec-head"><h2 class="sec-title">${esc(t("laporan.attention"))}</h2></div>
     ${S.insights.slice(0, 4).map(insightCard).join("") || `<div class="card">${emptyState("sparkles", t("laporan.noInsightsTitle"), t("laporan.noInsightsText"))}</div>`}
@@ -227,6 +231,8 @@ function renderLaporanSummary() {
           <p class="field-hint" style="margin-top:6px">${icon("info")}<span>${esc(t(S.simResult.break_even.units_per_day === null ? "simulator.breakEvenNone" : "simulator.breakEvenNote"))} ${esc(t("simulator.assumptionNote"))}</span></p>
         </div>`;
       })() : ""}
+    </div>
+    </div>
     </div>`;
 
   bindTabs();

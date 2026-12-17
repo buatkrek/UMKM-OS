@@ -1,10 +1,10 @@
 // Frontend entry: bootstrap, routing, and preference syncing.
-import { S, $, view } from "./state.js";
+import { S, $, view, resetSessionState } from "./state.js";
 import { t, getLanguage } from "./i18n/index.js";
 import { api, clearSession, onUnauthorized } from "./services/api.js";
 import { loadMe } from "./services/session.js";
 import { initPreferences, onPreferencesChange, getPreferences } from "./services/preferences.js";
-import { applyStaticText, showChrome, setActiveNav, toggleMenu, closeMenu, renderProfileMenu } from "./shell.js";
+import { applyStaticText, showChrome, setActiveNav, toggleMenu, closeMenu, renderProfileMenu, refreshChrome } from "./shell.js";
 import { setNavigator } from "./navigation.js";
 import { renderAuth } from "./pages/auth.js";
 import { renderOnboarding } from "./pages/onboarding.js";
@@ -17,9 +17,11 @@ import { enterSettings, renderSettings } from "./pages/settings.js";
 import { enterAnalytics } from "./pages/analytics.js";
 
 let ready = false;
+// Pages that use the full desktop width. Data-entry and settings stay in a narrower reading column.
+const WIDE_VIEWS = new Set(["home", "produk", "laporan", "analytics", "usaha"]);
 
 function renderView() {
-  view().className = "view";
+  view().className = `view${WIDE_VIEWS.has(S.view) ? " wide" : ""}`;
   showChrome(true);
   if (S.view === "home") return renderHome();
   if (S.view === "catat") return enterCatat();
@@ -57,6 +59,7 @@ async function logout() {
     /* the session may already be gone */
   }
   clearSession();
+  resetSessionState();
   closeMenu();
   renderAuth();
 }
@@ -66,6 +69,7 @@ async function start() {
   setNavigator({ go, logout });
   onUnauthorized(() => {
     closeMenu();
+    resetSessionState();
     renderAuth();
   });
 
@@ -80,6 +84,7 @@ async function start() {
 
   onPreferencesChange(() => {
     applyStaticText();
+    refreshChrome();
     if (!ready) return;
     if (S.menuOpen) renderProfileMenu();
     if (!S.token) return renderAuth();

@@ -23,6 +23,9 @@ export const S = {
   ingredients: [],
   categories: [],
   expenseCats: [],
+  expenses: [],
+  produkQuery: "",
+  wasteFor: null,
   inventory: [],
   cart: [],
   lastSale: null,
@@ -48,3 +51,41 @@ export const S = {
 
 export const $ = (id) => document.getElementById(id);
 export const view = () => $("view");
+
+// Clears data that belongs to the signed-in account (cart, loaded lists, reports) on logout.
+export function resetSessionState() {
+  S.view = "home";
+  S.catatTab = "jual";
+  S.produkTab = "produk";
+  S.laporanTab = "summary";
+  S.settingsSection = "profile";
+  S.analytics = { period: "month", compare: "previous", date: null, from: "", to: "", fromB: "", toB: "", showAllDays: false };
+  S.analyticsReport = null;
+  S.products = [];
+  S.ingredients = [];
+  S.categories = [];
+  S.expenseCats = [];
+  S.expenses = [];
+  S.produkQuery = "";
+  S.wasteFor = null;
+  S.inventory = [];
+  S.cart = [];
+  S.lastSale = null;
+  S.formProduct = null;
+  S.recipeOpen = null;
+  S.recipeForm = null;
+  S.ingredientForm = null;
+  S.purchaseFor = null;
+  S.report = null;
+  S.insights = [];
+  S.deadStock = null;
+  S.copilotAnswer = null;
+  S.simInputs = null;
+  S.simResult = null;
+  S.closingPreview = null;
+  S.closings = [];
+  S.members = [];
+  S.profile = null;
+  S.settings = null;
+  S.sessions = [];
+}

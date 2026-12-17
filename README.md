@@ -4,7 +4,7 @@ UMKM OS is a mobile-first business operating system for Indonesian culinary UMKM
 
 Core promise: **understand your real business condition, reduce unnecessary losses, and know what to do next.**
 
-Current version: **v0.2.0** — separate frontend and backend, financial analytics with fair period comparisons, user profile and settings (light/dark/system theme, Indonesian/English, business preferences, security), Indonesian + English UI.
+Current version: **v0.2.1** (2026-12-17) — v0.2.0 features plus a full feature audit, repaired settings, waste/expense/search UI, a refreshed visual design with original assets, and a desktop layout. See [CHANGELOG.md](CHANGELOG.md) and [docs/DEVELOPMENT/FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md).
 
 ## Main features
 
@@ -38,6 +38,14 @@ Current version: **v0.2.0** — separate frontend and backend, financial analyti
 - Security: change PIN (signs out other sessions), active session list, revoke other sessions, logout.
 - New APIs: `GET/PATCH /v1/profile`, `GET/PATCH /v1/settings`, `GET /v1/auth/sessions`, `POST /v1/auth/sessions/revoke-others`.
 
+**Audit fixes and additions (v0.2.1, new)**
+
+- Settings repairs: Profile save, Business save, and Change PIN now work in the browser (the `$ is not defined` bug is fixed). A wrong old PIN shows an inline error and keeps the session. Theme, date format, language, and default report period apply immediately. Logout clears cart and loaded data.
+- New frontends for existing APIs: **Buang / waste** form on each ingredient (Produk → Bahan), **recent expenses with owner void** (Catat → Pengeluaran), and **search** on Produk & Bahan (live filter, count, empty state).
+- Refreshed design system: warm paper background, deep forest-green panels, solid profit hero with original brand watermark, 16 px cards, keyboard skip link, touch targets ≥ 40 px. At ≥1000 px the bottom navigation becomes a left rail and pages use task-specific two-column layouts.
+- Original assets: brand mark (open ledger with rising bars), app icon SVG + PNG (192, 512), apple-touch icon, empty-state illustration, documented in `frontend/assets/README.md`.
+- Not in this version: Excel/PDF import-export, Data Center, customers, suppliers, receivables/payables, invoices, LLM Copilot. Full list in the feature audit.
+
 ## Screenshots (mobile, 390 px)
 
 | Sign in (ID, light) | Home (ID, light) | Analytics (ID, light) |
@@ -54,6 +62,18 @@ Current version: **v0.2.0** — separate frontend and backend, financial analyti
 
 More screens (sale, receipt, products, recipe, summary report, closing, profile) are in [docs/screenshots/](docs/screenshots/).
 
+### Audit after-redesign screenshots (2026-12-17)
+
+| Home (1440 px) | Analytics (1440 px) | Products (1440 px) |
+|---|---|---|
+| ![Home desktop](docs/screenshots/audit/after/09-home-desktop.png) | ![Analytics desktop](docs/screenshots/audit/after/11-analytics-desktop.png) | ![Products desktop](docs/screenshots/audit/after/12-produk-desktop.png) |
+
+| Home (dark, EN, 1440 px) | Analytics (dark, 1440 px) | Small phone (320 px) |
+|---|---|---|
+| ![Home dark EN](docs/screenshots/audit/after/32-home-dark-en-desktop.png) | ![Analytics dark](docs/screenshots/audit/after/31-analytics-dark-desktop.png) | ![Home 320](docs/screenshots/audit/after/27-home-320.png) |
+
+Before-and-after pairs are in `docs/screenshots/audit/before/` and `docs/screenshots/audit/after/`.
+
 ## Architecture summary
 
 Two independent folders, one origin in deployment:
@@ -68,15 +88,15 @@ backend/   node:http router → controllers/ → modules/ → services/ → repo
 ```
 
 - **backend/**: Node.js 24 ESM, `node:sqlite`, `node:http`, `node:crypto`, `node:test`. Layered: config, middleware, controllers, modules, services, repositories.
-- **frontend/**: static files, ES modules, no build step, no framework. `frontend/serve.js` is an optional dev server that proxies `/v1` to the API.
+- **frontend/**: static files, ES modules, no build step, no framework. `frontend/serve.js` is an optional dev server that proxies `/v1` to the API. Original icons and brand assets live in `frontend/assets/`.
 - Stack details: [docs/VERSIONS_AND_DEPENDENCIES.md](docs/VERSIONS_AND_DEPENDENCIES.md). Structure: [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
 
 ## Repository structure
 
 ```
 backend/       API: src/{config,middleware,repositories,services,controllers,modules,lib}, tests/, data/ (ignored)
-frontend/      SPA: index.html, styles.css, serve.js, src/{pages,components,services,i18n}, tests/
-docs/          blueprint, guides, screenshots/, archive/
+frontend/      SPA: index.html, styles.css, serve.js, assets/, src/{pages,components,services,i18n}, tests/
+docs/          blueprint, guides, DEVELOPMENT/, TECHNICAL/, FEATURES/, SECURITY/, screenshots/, archive/
 scripts/       dev.sh, test.sh, backup.sh
 ```
 
@@ -107,11 +127,11 @@ PowerShell: `$env:PORT="3000"; npm start`.
 ## Run tests
 
 ```bash
-cd backend && npm test        # 33 tests: unit + API + analytics + settings
+cd backend && npm test        # 36 tests: unit + API + analytics + settings + operations
 cd frontend && npm test       # 4 tests: i18n key parity, used keys, insight codes
 ```
 
-Result on 2026-12-15 (session 4): backend **33 tests, 33 pass**; frontend **4 tests, 4 pass**. UI flows were checked in a browser (login, home, sale, products, report, analytics, settings, theme/language persistence, closing, profile menu) with no page errors and no horizontal overflow at 320, 360, 390, 1024 px.
+Result on 2026-12-17 (session 5): backend **36 tests, 36 pass**; frontend **4 tests, 4 pass**. Browser flows were checked with Playwright on the running app: sign-in, every page, settings (profile, theme, language, business, security/PIN), waste, expense list/void, search, analytics filters, simulator, Copilot, CSV, and 320/360/390/768/1024/1440 px with no page errors and no horizontal overflow. Details in [docs/DEVELOPMENT/FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md).
 
 ## Build
 
@@ -132,12 +152,16 @@ No build step. The backend runs the source and serves `frontend/` (or the fronte
 - Deployment: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
 - Troubleshooting: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 - Versions: [docs/VERSIONS_AND_DEPENDENCIES.md](docs/VERSIONS_AND_DEPENDENCIES.md)
-- Status and decisions: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md), [docs/PROJECT_DECISION_LOG.md](docs/PROJECT_DECISION_LOG.md)
+- Audit and development: [FEATURE_AUDIT.md](docs/DEVELOPMENT/FEATURE_AUDIT.md), [IMPLEMENTATION_STATUS.md](docs/DEVELOPMENT/IMPLEMENTATION_STATUS.md), [DEVELOPMENT_LOG.md](docs/DEVELOPMENT/DEVELOPMENT_LOG.md), [DECISION_LOG.md](docs/DEVELOPMENT/DECISION_LOG.md), [KNOWN_ISSUES.md](docs/DEVELOPMENT/KNOWN_ISSUES.md)
+- Design: [DESIGN_SYSTEM.md](docs/TECHNICAL/DESIGN_SYSTEM.md), [FRONTEND_GUIDE.md](docs/TECHNICAL/FRONTEND_GUIDE.md), [BACKEND_GUIDE.md](docs/TECHNICAL/BACKEND_GUIDE.md), [PROJECT_STRUCTURE.md](docs/TECHNICAL/PROJECT_STRUCTURE.md)
+- Settings and security (current): [FEATURES/USER_SETTINGS_GUIDE.md](docs/FEATURES/USER_SETTINGS_GUIDE.md), [SECURITY/SECURITY_GUIDE.md](docs/SECURITY/SECURITY_GUIDE.md)
+- Status and decisions (session 4): [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md), [docs/PROJECT_DECISION_LOG.md](docs/PROJECT_DECISION_LOG.md)
 - Version history: [CHANGELOG.md](CHANGELOG.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · License: [LICENSE](LICENSE) (MIT, existing)
 - Superseded v0.1 guides are kept in [docs/archive/](docs/archive/).
 
 ## Known limitations
 
+- Not implemented yet: Excel `.xlsx` import/export, PDF reports, Data Center import validation, customers, suppliers, receivables settlement, payables, invoices/quotations, category manager UI, inventory movement history screen, multi-outlet UI. See [docs/DEVELOPMENT/KNOWN_ISSUES.md](docs/DEVELOPMENT/KNOWN_ISSUES.md).
 - No Flutter Android app yet. The frontend is a mobile-first web app; offline data sync is not built.
 - No SMS OTP, receipt OCR, voice input, LLM wording, PDF export, billing, or live QRIS payment.
 - Frontend stores the session token in `localStorage`; rate limits are in memory and keyed on socket IP.

@@ -33,6 +33,8 @@ export function renderUsaha() {
   const p = S.closingPreview;
   view().innerHTML = `
     ${pageHead(t("usaha.title"), t("usaha.sub"))}
+    <div class="usaha-grid">
+    <div class="usaha-main">
     <div class="card">
       <div class="card-head">
         <h3>${icon("lock")} ${esc(t("usaha.closingTitle"))}</h3>
@@ -72,6 +74,8 @@ export function renderUsaha() {
           <div class="list-side"><div class="list-title num">${fmtMoney(c.counted_cash)}</div><div class="tiny">${esc(t("usaha.inDrawer"))}</div></div>
         </div>`).join("") : emptyState("calendar", t("usaha.historyEmptyTitle"), t("usaha.historyEmptyText"))}
     </div>
+    </div>
+    <div class="usaha-side">
     <button class="card link-card" type="button" data-settings-go="business">
       <span class="avatar">${icon("gear")}</span>
       <span class="link-card-main"><span class="list-title">${esc(t("usaha.settingsLink"))}</span><span class="list-sub">${esc(t("usaha.settingsLinkText"))}</span></span>
@@ -107,7 +111,9 @@ export function renderUsaha() {
       <span class="link-card-main"><span class="list-title">${esc(t("usaha.securityLink"))}</span><span class="list-sub">${esc(t("usaha.securityLinkText"))}</span></span>
       ${icon("chevronRight")}
     </button>
-    <button class="btn danger block" id="logoutBtn2" type="button">${icon("logout")} ${esc(t("usaha.logout"))}</button>`;
+    <button class="btn danger block" id="logoutBtn2" type="button">${icon("logout")} ${esc(t("usaha.logout"))}</button>
+    </div>
+    </div>`;
 
   on("closingForm", "submit", async (e) => {
     e.preventDefault();

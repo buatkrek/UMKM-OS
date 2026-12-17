@@ -1,5 +1,7 @@
 # IMPLEMENTATION STATUS
 
+> **Superseded for current status (2026-12-17):** see [DEVELOPMENT/IMPLEMENTATION_STATUS.md](DEVELOPMENT/IMPLEMENTATION_STATUS.md) and [DEVELOPMENT/FEATURE_AUDIT.md](DEVELOPMENT/FEATURE_AUDIT.md). This page is the session-4 record and is kept for history.
+
 **Last updated:** 2026-12-15 (session 4). **Branch:** `development/umkm-os-build`.
 Statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, BLOCKED, DEFERRED.
 `TESTED` = the relevant automated tests passed (`backend`: 33/33; `frontend`: 4/4 on 2026-12-15) and, where noted, the flow was checked in a real browser.

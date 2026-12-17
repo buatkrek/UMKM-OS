@@ -16,20 +16,32 @@ export function applyStaticText() {
   document.title = S.me && S.me.business ? `${t("app.name")} — ${S.me.business.name}` : t("app.name");
 }
 
+function paintChrome() {
+  if (!S.me) return;
+  $("bizName").textContent = S.me.business ? S.me.business.name : t("app.name");
+  $("bizMeta").textContent = `${t(`role.${S.me.role}`)} · ${fmtDate(S.me.today)}`;
+  const av = $("profileAvatar");
+  if (av) {
+    av.textContent = initials(S.me.user ? S.me.user.name : "");
+    av.className = `avatar sm ${(S.me.user && S.me.user.avatar) || "brand"}`;
+  }
+}
+
+// Re-paints the top bar after profile or business changes (name, avatar, date).
+export function refreshChrome() {
+  if (!S.me) return;
+  paintChrome();
+  document.title = S.me.business ? `${t("app.name")} — ${S.me.business.name}` : t("app.name");
+}
+
 export function showChrome(show) {
   $("topbar").classList.toggle("hidden", !show);
   $("bottomnav").classList.toggle("hidden", !show);
   if (!show) closeMenu();
-  if (show && S.me) {
-    $("bizName").textContent = S.me.business ? S.me.business.name : t("app.name");
-    $("bizMeta").textContent = `${t(`role.${S.me.role}`)} · ${fmtDate(S.me.today)}`;
-    const av = $("profileAvatar");
-    if (av) {
-      av.textContent = initials(S.me.user ? S.me.user.name : "");
-      av.className = `avatar sm ${(S.me.user && S.me.user.avatar) || "brand"}`;
-    }
+  if (show) {
+    paintChrome();
+    applyStaticText();
   }
-  if (show) applyStaticText();
 }
 
 export function setActiveNav(name) {

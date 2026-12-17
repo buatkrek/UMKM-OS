@@ -21,7 +21,8 @@ export async function renderHome() {
     ]);
     const tSum = dash.today;
     const y = dash.yesterday || {};
-    const cards = (ins.cards || []).slice(0, 3);
+    // The hero already shows today's profit, so the "Perlu perhatian" list skips that duplicate card.
+    const cards = (ins.cards || []).filter((c) => c.code !== "profit_today").slice(0, 3);
     let delta = "";
     if (y.transaction_count > 0 && tSum.transaction_count > 0) {
       if (y.estimated_profit > 0) {
@@ -38,6 +39,8 @@ export async function renderHome() {
     const expiring = dash.expiring_soon || [];
     view().innerHTML = `
       ${pageHead(t("home.title"), t("home.sub", { date: fmtDate(dash.business_date) }))}
+      <div class="dash-grid">
+      <div class="dash-main">
       <div class="card hero">
         <div class="hero-top">
           <span class="hero-label">${icon("trendUp")} ${esc(t("home.heroLabel"))}</span>
@@ -62,6 +65,8 @@ export async function renderHome() {
         ${homeStat("box", t("home.statBest"), best ? esc(best.name) : "-", bestSub)}
       </div>
       <p class="field-hint" style="margin-top:10px">${icon("info")}<span>${esc(t("profitNote"))}</span></p>
+      </div>
+      <div class="dash-side">
       ${cards.length ? `<div class="sec-head"><h2 class="sec-title">${esc(t("home.attention"))}</h2></div>${cards.map(insightCard).join("")}` : ""}
       ${lowStock.length || expiring.length ? `
         <div class="card">
@@ -93,6 +98,8 @@ export async function renderHome() {
               ${isOwner && tr.status === "completed" ? `<button class="btn small danger" type="button" data-void="${esc(tr.id)}">${esc(t("home.voidBtn"))}</button>` : ""}
             </div>
           </div>`).join("") : emptyState("receipt", t("home.recentEmptyTitle"), t("home.recentEmptyText"))}
+      </div>
+      </div>
       </div>`;
     on("qSale", "click", () => { S.catatTab = "jual"; go("catat"); });
     on("qExpense", "click", () => { S.catatTab = "keluar"; go("catat"); });

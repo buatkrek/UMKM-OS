@@ -3,7 +3,7 @@ import { S, $, view } from "../state.js";
 import { t } from "../i18n/index.js";
 import { icon } from "../components/icons.js";
 import {
-  esc, on, each, fmtMoney, pageHead, loadingView, errorView, emptyState, methodLabel,
+  esc, on, each, fmtMoney, fmtDate, pageHead, loadingView, errorView, emptyState, methodLabel,
   numVal, options, toast, uid,
 } from "../components/ui.js";
 import { api } from "../services/api.js";
@@ -17,16 +17,18 @@ export async function enterCatat(quiet = false) {
   if (!quiet) loadingView();
   try {
     const isOwner = S.me.role === "owner";
-    const [prod, ing, cats, inv] = await Promise.all([
+    const [prod, ing, cats, inv, exp] = await Promise.all([
       api("GET", "/v1/products?kind=product"),
       api("GET", "/v1/products?kind=ingredient"),
       api("GET", "/v1/categories?kind=expense"),
       api("GET", "/v1/inventory"),
+      api("GET", "/v1/expenses?limit=10"),
     ]);
     S.products = prod.products;
     S.ingredients = ing.products;
     S.expenseCats = cats.categories;
     S.inventory = inv.inventory;
+    S.expenses = exp.expenses || [];
     if (!isOwner && S.catatTab === "opname") S.catatTab = "jual";
     renderCatat();
   } catch (err) {
@@ -150,6 +152,8 @@ function renderJualTab() {
 }
 
 function renderKeluarTab() {
+  const isOwner = S.me.role === "owner";
+  const rows = (S.expenses || []).slice(0, 6);
   return `<form id="expenseForm" class="card form-card stack">
     <div class="form-head">
       <span class="avatar amber">${icon("wallet")}</span>
@@ -168,7 +172,22 @@ function renderKeluarTab() {
     <label>${esc(t("keluar.note"))} <input id="eNote" maxlength="200" placeholder="${esc(t("keluar.notePlaceholder"))}"></label>
     <button class="btn primary block lg" type="submit">${icon("check")} ${esc(t("keluar.save"))}</button>
     <p class="field-hint">${icon("info")}<span>${esc(t("keluar.hint"))}</span></p>
-  </form>`;
+  </form>
+  <div class="card">
+    <div class="card-head"><h3>${icon("receipt")} ${esc(t("keluar.recentTitle"))}</h3><span class="sec-hint">${esc(t("keluar.voidNote"))}</span></div>
+    ${rows.length ? rows.map((e) => `
+      <div class="list-row">
+        <span class="avatar sm ${e.status === "voided" ? "gray" : "amber"}">${icon("wallet")}</span>
+        <div class="list-main">
+          <div class="list-title">${esc(e.category_name || "-")}${e.note ? ` · ${esc(e.note)}` : ""}</div>
+          <div class="list-sub num">${esc(fmtDate(e.business_date))} · ${e.status === "voided" ? `<span class="badge bad">${esc(t("keluar.voidedBadge"))}</span>` : esc(t(`keluar.from${e.paid_from === "till" ? "Till" : "Other"}`))}</div>
+        </div>
+        <div class="list-side">
+          <div class="list-title num">${fmtMoney(e.amount)}</div>
+          ${isOwner && e.status === "recorded" && e.business_date === S.me.today ? `<button class="btn small danger" type="button" data-void-exp="${esc(e.id)}">${esc(t("keluar.void"))}</button>` : ""}
+        </div>
+      </div>`).join("") : emptyState("wallet", t("keluar.recentTitle"), t("keluar.recentEmpty"))}
+  </div>`;
 }
 
 function renderMasukTab() {
@@ -287,12 +306,24 @@ function bindCatatHandlers() {
     e.preventDefault();
     try {
       await api("POST", "/v1/expenses", {
+        client_id: uid(),
         amount: numVal("eAmount"),
         category_id: $("eCat").value || null,
         paid_from: $("eFrom").value,
         note: $("eNote").value.trim() || undefined,
       });
       toast(t("keluar.savedToast"));
+      await enterCatat(true);
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  each("[data-void-exp]", "click", async (e, el) => {
+    const reason = window.prompt(t("keluar.voidPrompt"));
+    if (!reason) return;
+    try {
+      await api("POST", `/v1/expenses/${el.dataset.voidExp}/void`, { reason });
+      toast(t("keluar.voidedToast"));
       await enterCatat(true);
     } catch (err) {
       toast(err.message);

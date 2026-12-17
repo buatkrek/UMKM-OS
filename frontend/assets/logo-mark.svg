@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="UMKM OS">
+  <!-- Original UMKM OS mark: an open ledger with a rising three-bar chart. Drawn for this project. -->
+  <rect width="64" height="64" rx="16" fill="#0f513d"/>
+  <g fill="none" stroke="#f7f4ec" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14h23.5A5.5 5.5 0 0 1 49 19.5V50H25.5A5.5 5.5 0 0 1 20 44.5z"/>
+    <path d="M20 44.5A5.5 5.5 0 0 1 25.5 39H49"/>
+    <path d="M29.5 33v-5M35.5 33v-9.5M41.5 33v-6.5" stroke="#f0c36a"/>
+  </g>
+</svg>

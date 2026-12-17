@@ -1,6 +1,6 @@
 # USER SETTINGS GUIDE
 
-**Applies to:** v0.2. Backend: `backend/src/services/settingsService.js`, `backend/src/repositories/settingsRepository.js`, `backend/src/controllers/settingsController.js`. Frontend: `frontend/src/pages/settings.js`, `frontend/src/services/preferences.js`, `frontend/src/shell.js` (profile menu).
+**Applies to:** v0.2.1 (browser-verified 2026-12-17; see also [FEATURES/USER_SETTINGS_GUIDE.md](FEATURES/USER_SETTINGS_GUIDE.md)). Backend: `backend/src/services/settingsService.js`, `backend/src/repositories/settingsRepository.js`, `backend/src/controllers/settingsController.js`. Frontend: `frontend/src/pages/settings.js`, `frontend/src/services/preferences.js`, `frontend/src/shell.js` (profile menu).
 
 Open settings from the top-bar avatar (profile menu) or from Usaha → "Pengaturan & profil". The settings screen has five sections: **Profil saya**, **Tampilan**, **Bahasa**, **Preferensi usaha**, **Keamanan**.
 
@@ -16,7 +16,7 @@ Open settings from the top-bar avatar (profile menu) or from Usaha → "Pengatur
 - `GET /v1/profile` returns `{ user, account, business }`: account includes role, business id, member since, active sessions count; the user object includes last login and timestamps.
 - `PATCH /v1/profile` accepts any of `name`, `email`, `avatar`; writes audit `profile.update` with before/after values.
 - The account card shows role, account id, created date, member since, last login, active sessions, business name, and currency.
-- Saving updates `S.me` via `loadMe()` so the top bar and profile menu show the new name/avatar immediately.
+- Saving updates `S.me` via `loadMe()` and calls `refreshChrome()`, so the top bar and profile menu show the new name/avatar immediately. (Save was broken in v0.2.0 by a missing `$` import; fixed and browser-verified on 2026-12-17.)
 
 ## 2. Appearance (Tampilan)
 
@@ -53,7 +53,7 @@ Editable by the **owner**; cashiers see a read-only summary with an "owner only"
 | Currency | `IDR` only. Changing display currency does not convert stored amounts; no other currency is accepted. |
 | Default report period | `day`, `week`, `month` (default), `quarter`, `year` — initial period when opening Laporan → Analitik (stored in user settings, not the business row) |
 
-Saving calls `PATCH /v1/business` (and `PATCH /v1/settings` when the default period changed), reloads `/v1/auth/me`, and shows a toast.
+Saving calls `PATCH /v1/business` (and `PATCH /v1/settings` when the default period changed), reloads `/v1/auth/me`, refreshes the top bar, applies a new default period to Analytics in the same session, and shows a toast. The currency field is a disabled read-only `IDR` input (not a one-option select).
 
 ## 5. Security (Keamanan)
 
@@ -62,7 +62,7 @@ Saving calls `PATCH /v1/business` (and `PATCH /v1/settings` when the default per
 - Fields: old PIN, new PIN, repeat new PIN; PIN is 4–6 digits (validated by the API).
 - Client-side check: new PIN must match the repeat field ("PIN baru dan ulangan tidak sama").
 - A confirmation dialog explains that all other sessions will be signed out.
-- `POST /v1/auth/change-pin` verifies the old PIN, hashes the new PIN with scrypt, revokes all other sessions of the user, keeps the current session active, writes audit `pin.change`, and returns `{ revoked }`.
+- `POST /v1/auth/change-pin` verifies the old PIN, hashes the new PIN with scrypt, revokes all other sessions of the user, keeps the current session active, writes audit `auth.change_pin`, and returns `{ revoked_other_sessions }`. A wrong old PIN returns 401; the client shows it inline and keeps the session (fixed 2026-12-17).
 - Inline errors from the API are shown in the section and persist until the next attempt.
 
 ### Active sessions

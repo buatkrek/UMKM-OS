@@ -2,8 +2,25 @@
 
 Planning and delivery documents for UMKM OS, a mobile-first business operating system for Indonesian culinary UMKM.
 
-**Status:** v0.2.0 (2026-12-15, session 4). The project is split into `backend/` (API) and `frontend/` (SPA). The product blueprint (files 01–11) was written before the build and is kept unchanged as the original plan; see [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is actually built and tested.
+**Status:** v0.2.1 (2026-12-17, session 5 audit). The project is split into `backend/` (API) and `frontend/` (SPA). The product blueprint (files 01–11) was written before the build and is kept unchanged as the original plan; see [DEVELOPMENT/IMPLEMENTATION_STATUS.md](DEVELOPMENT/IMPLEMENTATION_STATUS.md) and [DEVELOPMENT/FEATURE_AUDIT.md](DEVELOPMENT/FEATURE_AUDIT.md) for what is actually built, tested, and still missing.
 **Repository:** `buatkrek/UMKM-OS` · **Working branch:** `development/umkm-os-build`
+
+## Session 5 audit and development docs (current, v0.2.1)
+
+| File | Topic |
+|---|---|
+| [DEVELOPMENT/FEATURE_AUDIT.md](DEVELOPMENT/FEATURE_AUDIT.md) | Every page, button, form, and setting classified; bugs fixed; gaps and required work |
+| [DEVELOPMENT/IMPLEMENTATION_STATUS.md](DEVELOPMENT/IMPLEMENTATION_STATUS.md) | Status per feature with test evidence |
+| [DEVELOPMENT/DEVELOPMENT_LOG.md](DEVELOPMENT/DEVELOPMENT_LOG.md) | Session 5 change record: files, fixes, tests, results, limits |
+| [DEVELOPMENT/DECISION_LOG.md](DEVELOPMENT/DECISION_LOG.md) | Decisions D-034 … D-043 |
+| [DEVELOPMENT/KNOWN_ISSUES.md](DEVELOPMENT/KNOWN_ISSUES.md) | Open limitations and demo-data notes |
+| [TECHNICAL/DESIGN_SYSTEM.md](TECHNICAL/DESIGN_SYSTEM.md) | Tokens, typography, components, charts, navigation, desktop layout, assets |
+| [TECHNICAL/FRONTEND_GUIDE.md](TECHNICAL/FRONTEND_GUIDE.md) | Current frontend module map and rules |
+| [TECHNICAL/BACKEND_GUIDE.md](TECHNICAL/BACKEND_GUIDE.md) | Current backend layers, conventions, tests |
+| [TECHNICAL/PROJECT_STRUCTURE.md](TECHNICAL/PROJECT_STRUCTURE.md) | Quick folder map (current) |
+| [FEATURES/USER_SETTINGS_GUIDE.md](FEATURES/USER_SETTINGS_GUIDE.md) | Settings behavior as verified in session 5 |
+| [SECURITY/SECURITY_GUIDE.md](SECURITY/SECURITY_GUIDE.md) | Current security practices and checks |
+| [screenshots/audit/](screenshots/audit/) | Before-and-after screenshots (mobile, desktop, dark, EN, 320 px) |
 
 ## Start here (delivery guides, current for v0.2)
 

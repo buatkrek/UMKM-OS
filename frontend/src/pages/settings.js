@@ -1,6 +1,6 @@
 // Settings: profile, appearance (light/dark/system), language (id/en), business preferences,
 // and security (PIN change, sessions, logout).
-import { S, view } from "../state.js";
+import { S, $, view } from "../state.js";
 import { t, getLanguage, fmtDate, fmtDateTime, fmtMoney, fmtNumber, fmtPct } from "../i18n/index.js";
 import { icon } from "../components/icons.js";
 import {
@@ -9,7 +9,7 @@ import {
 import { api } from "../services/api.js";
 import { loadMe } from "../services/session.js";
 import { applyPreferences, getPreferences, resolvedTheme } from "../services/preferences.js";
-import { setActiveNav } from "../shell.js";
+import { setActiveNav, refreshChrome } from "../shell.js";
 import { logout } from "../navigation.js";
 
 const SECTIONS = [
@@ -185,7 +185,7 @@ function businessSection() {
         <p class="field-hint">${icon("info")}<span>${esc(t("business.dayStartHint"))}</span></p>
         <div class="grid2">
           <label>${esc(t("business.currency"))}
-            <select id="sCurrency"><option value="IDR" selected>IDR</option></select>
+            <input id="sCurrency" value="${esc(b.currency || "IDR")}" disabled>
           </label>
           <label>${esc(t("business.defaultPeriod"))}
             <select id="sDefaultPeriod">
@@ -204,10 +204,10 @@ function securitySection() {
       <div class="card-head"><h3>${icon("lock")} ${esc(t("security.changePin"))}</h3></div>
       <p class="field-hint" style="margin-bottom:12px">${icon("info")}<span>${esc(t("security.changePinDesc"))}</span></p>
       <form id="pinForm" class="stack">
-        <label>${esc(t("security.oldPin"))} <input id="oldPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required></label>
+        <label>${esc(t("security.oldPin"))} <input id="oldPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="6" autocomplete="current-password" required></label>
         <div class="grid2">
-          <label>${esc(t("security.newPin"))} <input id="newPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
-          <label>${esc(t("security.confirmPin"))} <input id="confirmPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
+          <label>${esc(t("security.newPin"))} <input id="newPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="6" autocomplete="new-password" required></label>
+          <label>${esc(t("security.confirmPin"))} <input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="6" autocomplete="new-password" required></label>
         </div>
         ${pinNotice ? `<p class="inline-warn">${icon("alert")}<span>${esc(pinNotice)}</span></p>` : ""}
         <button class="btn soft" type="submit">${icon("lock")} ${esc(t("security.changePinBtn"))}</button>
@@ -253,6 +253,12 @@ export function renderSettings() {
 }
 
 async function savePreferences(patch, { apply = true, rerender = true } = {}) {
+  if (patch.default_period) {
+    // Apply the new default period to the analytics screen right away.
+    S.analytics.period = patch.default_period;
+    S.analytics.showAllDays = false;
+    S.analyticsReport = null;
+  }
   if (apply) applyPreferences({ ...getPreferences(), ...patch });
   try {
     S.settings = await api("PATCH", "/v1/settings", patch);
@@ -285,11 +291,20 @@ function bindSettings() {
       });
       S.profile = res;
       await loadMe();
+      refreshChrome();
       toast(t("profile.savedToast"));
       renderSettings();
     } catch (err) {
       toast(err.message);
     }
+  });
+
+  // Live initials preview while the display name is edited.
+  on("pName", "input", (e) => {
+    const text = initials(e.target.value || "?");
+    document.querySelectorAll(".avatar-choice .avatar").forEach((el) => {
+      el.textContent = text;
+    });
   });
 
   each('input[name="themeMode"]', "change", (e, el) => {
@@ -318,12 +333,19 @@ function bindSettings() {
         timezone: $("sTz").value,
         day_start_hour: Number($("sDayStart").value || 0),
         cash_tolerance: Number($("sTol").value || 0),
-        currency: $("sCurrency").value,
+        currency: $("sCurrency").value || "IDR",
       });
       if (S.settings && S.settings.preferences.default_period !== period) {
+        applyPreferences({ ...getPreferences(), default_period: period });
         await api("PATCH", "/v1/settings", { default_period: period });
+        S.analytics.period = period;
+        S.analytics.showAllDays = false;
       }
       await loadMe();
+      // A timezone or day-start change can move "today", so refresh derived dates.
+      S.analytics.date = S.me.today;
+      S.analyticsReport = null;
+      refreshChrome();
       S.settings = await api("GET", "/v1/settings");
       toast(t("business.savedToast"));
       renderSettings();

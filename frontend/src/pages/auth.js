@@ -24,7 +24,7 @@ export function renderAuth() {
         <button class="chip-btn" type="button" id="authTheme" aria-label="${esc(t("auth.themeAria"))}">${icon(resolved === "dark" ? "sun" : "moon")}<span>${esc(t(resolved === "dark" ? "appearance.light" : "appearance.dark"))}</span></button>
       </div>
       <div class="auth-brand">
-        <span class="brand-logo" aria-hidden="true">${icon("store")}</span>
+        <span class="brand-logo" aria-hidden="true">${icon("brand")}</span>
         <h1>${esc(t("app.name"))}</h1>
         <p class="auth-tagline">${esc(t("auth.tagline"))}</p>
       </div>
